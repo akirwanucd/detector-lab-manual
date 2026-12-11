@@ -244,6 +244,11 @@ if "Some string" in line_of_text:
 \noindent and carry on. A more advanced but rigorous approach is to use 
 \textbf{regex} or \href{https://www.gnu.org/software/gnulib/manual/html_node/Regular-expressions.html}{``regular expression'' matching} to search the data and extract the pieces that we need.\footnote{The Python \texttt{re} module is excellent for this; however it is a more esoteric approach than the simpler string method.} This is essentially like an automated \verb|ctrl+f| in programming form. Whichever method we opt to use, we need to understand how the data is presented, hence the importance of examining the output of the programs before we develop a plan to parse it. We will cover this in more detail in the AMSAT practicals.
 
+\newthought{Further considerations}
+
+If we are paying attention to the output we get from our sensors (which we should), we may find ourselves questioning whether the output is reasonable. For example, let us assume we set up our AMSAT on a flat table and run the \texttt{cubesatsim} binary. We parse our output and extract our gyroscope values and find that, despite the AMSAT being completely stationary, our values diverge enough from zero that they suggest a significant rate of rotation. How do we address this?
+
+There are generally a few things that could be causing this, the worst of them being a faulty sensor. We can only fix that by checking for poor connections (e.g. faulty solder joins), or by replacing the sensor completely. In the best case scenario, the sensor may simply need to be calibrated. 
 
 \section{Exercises}
 
