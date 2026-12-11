@@ -1,0 +1,264 @@
+% amsat information
+% TODO: include USB serial connection to ensure gyroscope offsets are applied
+\chapter{AMSATs\label{chap:amsats}}
+
+\section{Introduction to AMSATs}
+
+CubeSats are a type of small ``nano-satellite'' designed for low-earth orbit. Initially intended simply to assist students design, manufacture, test, and deploy their own small spacecraft, the CubeSat eventually became a standardized form used by amateurs, professionals, and commercial enterprises around the world. An especially attractive aspect of these small devices is that their affordability can justify the risks associated with experiments founded on ``weaker'' underlying theory. Additionally, their small form factor (each device is a $10~\mathrm{cm}$ cube) and low weight ($m \sim 2~\mathrm{kg}$) allows them to ``piggyback'' on larger missions with minimal risk to the larger payloads. 
+
+The standard size of a CubeSat is 1U (or 1 unit), though many larger 3U CubeSats have been designed. It is also possible to combine multiple 1U or 3U CubeSats into larger composite CubeSats if desired. While CubeSat standards do not specify electronics designs or communication protocols, we typically see the hardware designed with commercial off-the-shelf (COTS) components which range in complexity from simple Raspberry Pi devices to more specialized, custom-designed payload boards built to withstand irradiated environments. Perhaps the most (locally!) exciting example of a functioning CubeSat is EIRSAT-1, a 2U device developed by none other than the University College Dublin and launched in December, 2023, becoming Ireland's first satellite.\marginnote[-5mm]{You should, of course, read all about it on the \href{https://www.eirsat1.ie/}{official EIRSAT website.}}
+
+In our laboratory, we will be using the CubeSat Simulator (CubeSatSim for short), a project funded by the Radio Amateur Satellite Company \href{https://www.amsat.org/}{AMSAT}.\marginnote[-7mm]{While strictly speaking this device is the AMSAT CubeSatSim, we will simply call it the AMSAT for brevity's sake.} The AMSAT is an open-source project (with software maintained on the \href{https://github.com/alanbjohnston/CubeSatSim}{CubeSatSim} GitHub page) featuring three custom printed circuit boards (PCBs) which control the Main, Battery, and Solar panel busses. The primary controller for this device is a Raspberry Pi: a small, Linux-based single-board computer popular in academic and hobby settings alike. The AMSAT contains several sensors and connections for solar panels, and additionally has a radio feature that can broadcast real-time telemetry to a specified ground station.
+
+In this portion of our course you will be working with these AMSAT devices to simulate real-life interaction with nanosatellite missions. We will discuss communication over \verb|ssh| and Wi-Fi connections, and you will learn how to extract, decode, parse, and analyze real-time telemetry. Additionally you will gain hands-on experience preparing, 3D-printing, and assembling structural components for the AMSAT housing. The bulk of your work will be done in Jupyter Notebooks, and at the end of the section you will be expected to produce a short (2 pages) summary of what you did, including key plots or tables from your experiment and a critical commentary on your own work.
+
+
+\section{Assembling AMSATS}
+
+Three of the four housing pieces for the AMSAT will be provided for you, and your group will be required to print the final piece and finish the housing assembly. The 3D printed design can be found on the CubeSatSim GitHub (linked above) or on \href{https://www.thingiverse.com/}{Thingiverse} as an \verb|.STL| file. Your task will be to locate this file, download the appropriate software to open and process this file, and print it. The ready-to-print file can be placed on an SDCard (which will be provided in the lab) and inserted into one of the Bambu Mini 3D printers available in the lab.
+
+It is important to ensure you have printed the correct piece! You will need to do some research to find your AMSAT version (hint: it's printed on the PCBs) and search the \href{https://github.com/alanbjohnston/CubeSatSim/wiki}{CubeSatSim Wiki} to find the appropriate \verb|.STL| file for that version. It is strongly recommended that you familiarize yourself with this Wiki as it contains full documentation of the AMSAT device and plenty of photos at various stages of assembly. We will provide the nuts and bolts and tools for the assembly. A fully-assembled AMSAT can be seen in Figure~\ref{fig:amsat-assembled}.  
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.7\linewidth, trim={2cm 2.5cm 0cm 0cm}, clip=true]{graphics/amsat_images/1000002586.jpg}
+    \caption{A fully-assembled AMSAT, displaying the housing, a side-view of the PCB stack, and one of the side-mounted solar panels. A small RBF (``remove before flight'') pin can also be seen, which, when removed, triggers the RF mode and begins broadcasting telemetry packets over radio.\label{fig:amsat-assembled}}
+\end{figure}
+
+
+\section{Connecting to AMSATs}
+
+\subsection{SSH \& WiFi}
+\label{subsec:ssh}
+
+Once you have assembled the AMSAT housing, we can now connect to the device. However, to connect to our AMSAT we have to do some configuration. Recall that when using platforms like GitHub we had the option use the secure shell or ssh protocol to clone a repo to our local machine. A more powerful use of the ssh protocol is that it can actually let us directly connect to a remote host and issue commands to the host as though it was our own local machine. In order to do this though we need to configure something called ``ssh keys'' on our local machine. On Windows machines this is not a very straight-forward process, but in our lab we will be using Linux machines with pre-configured keys so you will not need to be concerned about the details of this.\footnote{If you \textit{are} interested in the details, see the GitHub documentation about \href{https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent?platform=linux}{creating new ssh keys}.} We will assist you with the login details for these machines in the lab.
+
+Just like with any other real-world communication, we need to know the \textit{address} of the machine we want to reach, and more importantly it needs to be a \textit{reachable} machine. Most often the address is an IP address or a \verb|<HOSTNAME>.local| address. When you open a terminal in Linux or Mac, the user and hostname are typically shown automatically; on Windows machines we can view the hostname in the System Settings. For the machine to be reachable it needs to either be on a local network or some remote network that is configured to allow external access. For our purposes, we will be using the AMSAT on a local network using either a wired USB connection or a Wi-Fi connection.
+
+\newthought{USB Ethernet connection}
+
+The first thing we need to do is use a micro-USB cable that allows data transmission as well as provides power. We will provide these in the lab, as well a cable tester you can use if you have any doubts. The micro-end of the cable goes into the middle input port on the Raspberry Pi (on the bottom of your AMSAT device), and you can plug the other end of your cable into the lab computer. When the AMSAT is powered on, you will see a blue LED turn on. This may take a few minutes to appear.
+
+On the lab computer, the toolbar at the top right of your screen should show an internet connection icon; select this icon. In this window, if you see ``PCI Ethernet Connected`` then this tells you that your lab computer has an ethernet connection to the UCD network, so we want to leave that one alone. The AMSAT will show up under the ``USB Ethernet'' connection, and if the AMSAT is fully powered on you will see either ``USB Ethernet Connected'' or ``USB Ethernet Connecting''. Select the ``cog'' icon next to the UBS Ethernet option, alternatively, select the``Settings'' or ``Wired Settings'' option, as shown in Figure~\ref{fig:linux-network}. If you need further assistance finding these options (some version of Linux may display these things differently) let your instructor know. This will open the Network Settings dialogue.
+
+\begin{marginfigure}
+    \centering
+    \includegraphics[width=0.9\linewidth, trim={44.5cm 19cm 0cm 0cm}, clip=true]{graphics/amsat_images/image02.png}
+    \caption{The Linux network dialogue showing the different connections and options available.\label{fig:linux-network}}
+\end{marginfigure}
+
+By default, Linux will try to assign an IP address to your AMSAT automatically using DHCP. We do not want this. In the Network Settings window, select the wheel next to the USB Ethernet option and click the IPv4 tab. Make sure that the ``Link-Local Only'' option is selected in the IPv4 Method box (see Figure~\ref{fig:ipv4-config}). Click the IPv6 tab and make sure the IPv6 method is disabled. Save your connection settings and close the window. 
+
+\begin{marginfigure}
+    \centering
+    \includegraphics[width=0.95\linewidth]{graphics/amsat_images/figure04.png}
+    \caption{The Wired Connection settings window. The IPv4 method is Link-Local Only, and IPv6 is disabled.\label{fig:ipv4-config}}
+\end{marginfigure}
+% \begin{lstlisting}[backgroundcolor = \color{lightgray},caption=Example code,label=fig:header]
+% Here is some example code of how to set up conda
+% \end{lstlisting}
+
+\newthought{Finding the address}
+
+Now that the AMSAT is configured as a link-local USB ethernet device, we can connect to it through the ssh protocol. Typically the address of a remote device has the format:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+# IP Address format
+$ <USERNAME>@127.0.0.1
+# .local address
+$ <USERNAME>@<HOSTNAME>.local
+\end{lstlisting}
+
+For the AMSATs, the default user and host names are \verb|pi| and \verb|cubesatsim<N>.local|, where \verb|<N>| is the device number (see the sticker on your AMSAT box) and the default password is \verb|raspberry|. It is generally easier to know the hostname rather than the IP address, especially if the device is not in our local network. With this knowledge we can connect to the device pretty easily. You can click the terminal application icon on the left panel (it looks like \verb|>_|) or type \verb|ctrl+alt+t| to open it with the keyboard. For this example I am using \verb|cubesatsim1|, so in the terminal I will type:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ ssh -p 22 pi@cubesatsim1.local
+\end{lstlisting}\marginnote[-7.6mm]{The \texttt{-p 22} tells the ssh client to connect over port number 22; this is the default port number used by ssh but we include it here just to be safe.}
+
+If the connection was successful and this is the first time you have connected to the device, you will be shown a warning message like the one below with a key fingerprint and asked if you want to continue with the connection. We can type \verb|yes| because we know this is a trusted device, and then enter the default password for the AMSAT as noted above.
+
+\begin{figure*}[h]
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+The authenticity of host 'cubesatsim1.local (<IP_ADDRESS>) can't be established.
+ECDSA key fingerprint is SHA256:<SOME_STRING>.
+Are you sure you want to continue connecting (yes/no.[fingerprint])?
+\end{lstlisting}
+\end{figure*}
+
+
+
+\newthought{Communicating with the AMSAT}
+
+All going well you are now connected to the AMSAT and your terminal should show \verb|pi@cubesatsim<N>:~$|. Since this is a terminal interface and not the more familiar graphical user interface with clickable folders, we have to use text commands to navigate and display information. You have seen some of these already with the Git commands; you are encouraged to explore \href{https://gist.github.com/bradtraversy/cc180de0edee05075a6139e42d5f28ce}{this GitHub page} which has a nice summary of the most common commands. Use the \verb|ls| and \verb|cd| commands to navigate around a bit and get more accustomed to the AMSAT directory structure.
+
+\newthought{WiFi Connection}
+
+As you will have noticed, connecting over a USB can be cumbersome and, at times, a bit temperamental.\footnote{It is especially fun if we are unable to find a USB cable to that transmits both data \textit{and} power.} It is also quite limiting for any experiments involving movement. Thankfully each AMSAT device is built with a Raspberry Pi Zero W, which is Wi-Fi capable, but we need to figure out a way to connect without using a monitor.
+
+There are a few options here. The first and easiest option is to simply create a file called \texttt{wpa\_supplicant.conf}, which is simply a configuration file that we place on the Raspberry Pi that will be used to automatically log-in to the WiFi network specified. We can create this file by simply opening up a text editor (like Notepad on Windows). This file must have the following contents:
+
+\begin{figure*}
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev
+country=IE
+update_config=1
+
+network={
+  ssid="NETWORK_NAME"
+  psk="PASSWORD"
+  key_mgmt=WPA-PSK
+}
+\end{lstlisting}
+\end{figure*}
+
+\noindent where were replace \texttt{ssid} and \texttt{psk} with the appropriate values. Once this is created, we can place it on the Raspberry Pi SD card. After making sure your AMSAT is safely powered down and disconnected, remove the SD card, place it into a USB card reader, and plug it into one of the lab machines. If using the Linux machines (recommended) you should see the SD card mounted on the left hand panel; if you cannot find this ask one of the demonstrators. We want to open the \texttt{boot} folder and move the \texttt{wpa\_supplicant.conf} file there. Safely eject the SD card and re-insert it into the AMSAT. 
+
+If all goes well, when the AMSAT boots up it will automatically connect to the specified network. You can then connect your laptop to the same network (this is important) and access the AMSAT through wireless SSH. 
+
+The second option is to SSH into the AMSAT using the USB/Ethernet method and access the Raspberry Pi configuration tool:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ sudo raspi-config
+\end{lstlisting}
+
+This will bring up a window as seen in Figure~\ref{fig:raspiconfig}. As this is a \textit{terminal} user interface (as opposed to graphical) we navigate using the keyboard, not the mouse. Under ``System Options'' we can configure the Wireless LAN, providing the network name (SSID) and password. Alternatively this can be done in one line from the terminal:\footnote{For more information see \href{https://www.raspberrypi.com/documentation/computers/configuration.html}{the Raspberry Pi documentation.}}
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+sudo raspi-config nonint do_wifi_ssid_passphrase SSID PASSWORD 
+\end{lstlisting}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{graphics/amsat_images/raspiconfig.png}
+    \caption{A screenshot of the \texttt{raspi-config} interface. From here you can adjust several features of the Raspberry Pi.\label{fig:raspiconfig}}
+\end{figure}
+
+The third option also requires that we establish an SSH connection first. This method also requires that we create the \texttt{wpa\_supplicant.conf} file, and move it to the appropriate directory. We can create this file exactly as above (i.e. using a laptop or one of the lab computers) and use \texttt{sftp} to transfer the file to the AMSAT (more on this method below), or we can create the file on the AMSAT directly and move it there. If you choose to create this on the AMSAT, you can type in:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ nano wpa_supplicant.conf
+\end{lstlisting}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\linewidth]{graphics/amsat_images/image07.png}
+    \caption{The \texttt{nano} text editor interface.\label{fig:nanoeditor}}
+\end{figure}
+
+This will open the \texttt{nano} text editor as seen in Figure~\ref{fig:nanoeditor}. When you have typed out the contents as above, press \texttt{ctrl+o}, then \texttt{Enter} to confirm the name of the file, and \texttt{ctrl+x} to exit the editor. Now we move the file to the appropriate directory:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+$ sudo mv wpa_supplicant.conf /etc/wpa_supplicant/wpa_supplicant.conf
+\end{lstlisting}\marginnote[-7.6mm]{The \texttt{sudo} is important here.}
+
+The latter two options are probably the most complicated; it would be easiest to just create the file on a local computer and move it to the AMSAT's SD card. 
+% \textcolor{red}{To be written. For this one Andrew will need to set up the WiFi hotspot (which does not connect to the internet) so the students can connect over that. Necessary for the exercises with rotation!}
+
+\section{Reading sensors}
+
+Because the AMSAT is ultimately a simulator, we can use it to gain familiarity with same of the basic functionalities of typical satellite subsystems. There are three sensor modules we will be working with on these devices.
+
+\begin{itemize}
+    \item the \textbf{BME280} -- measures temperature, pressure, and humidity;
+    \item the \textbf{INA219} -- a power monitor which measures voltage and current;
+    \item the \textbf{MPU6050} -- a combined accelerometer and gyroscope which measures motion in 6 axes
+\end{itemize}
+
+Provided with the AMSAT are two programs that allow us to access these measurements, and we will use a combination of Python and Linux commands to extract, save, and analyze the output.
+Before we explore how to use these programs, we should first distinguish between two important types of programs, and understand how to run them in on Unix-like systems.
+
+% \begin{itemize}
+    % \item 
+\textbf{Pre-compiled binaries} (like \verb|telem| and \verb|cubesatsim|) are stand-alone ``executables'' or ``binaries'' -- that is, they are ready to run on their own without any need for an interpreter to translate the code into a language the computer can understand. These can be run simply with:\marginnote{The ``dot-slash'' (\texttt{./}) is very important here; see the \href{https://www.linfo.org/dot_slash.html}{Linux Information Project page} for detailed discussion.}
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, language=Bash]
+$ ./PROG_NAME
+\end{lstlisting}
+
+\textbf{Scripts} (like the Python files you will write) on the other hand are not stand-alone and these \textit{do} require an interpreter -- for example, with a Python script the computer needs to use the Python interpreter in order to read and understand our code. These can be run with:
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ python SCRIPT_NAME.py
+\end{lstlisting}
+% \end{itemize}
+
+% But first we will explore the basic functionality from the command line.
+
+% \newthought{Connect the AMSAT} to the lab computer as discussed above. In the command line terminal, establish an ssh connection with the AMSAT and navigate to the \verb|CubeSatSim| directory. 
+
+
+% \textbf{TODO: Move these next two paragraphs to a Jupyter Notebook?}
+% Now that we understand these two file types, connect your AMSAT to the lab computer as discussed above and use the terminal to establish an ssh connection. Navigate to the \verb|CubeSatSim| directory (upper-case absolutely matters here) and run the \verb|telem| binary. You can copy and paste this output to your own text file or write it out yourself; either way, understanding the structure of this output is important. Next, do the same for the \verb|cubesatsim| binary. Note that you will need to let this program run for at least a few minutes.
+
+% You will notice that the \verb|telem| output is easy to copy because it is a simple one-off program. The \verb|cubesatsim| output will keep going until we tell it to stop. Can you think of any benefits or drawbacks to these two approaches? Perhaps the most difficult thing here in terms of data analysis is copying the output: in both programs the output is printed to the screen, not a file, and while it is simple enough to copy and paste short pieces of output, if a program runs in a loop for an extended period of time the output will grow until it is unmanageable with the copy and paste method.
+
+\newthought{Capturing Output}
+% TO BE WRITTEN: Discuss capturing output streams, and segue into why we like using Python for this.
+
+Before we discuss how to acquire data, we need to understand how computer programs communicate with their environments. This communication occurs over channels we call ``standard streams'', and there are three of these: \textbf{standard input} (\texttt{stdin}), \textbf{standard output} (\texttt{stdout}), and \textbf{standard error} (\texttt{stderr}). A visual schematic is shown in Figure~\ref{fig:iostreams}. We will spare the longer discussion on exactly what these things are, but for our purposes it's good enough to understand that on Unix-based machines the communication streams can be redirected and captured via the command line. 
+\begin{marginfigure}
+    \centering
+    \includegraphics[width=\linewidth]{graphics/amsat_images/image05.png}
+    \caption{A schematic of standard communication streams. you can read more about \href{https://www.linfo.org/standard_input.html}{standard input} and \href{https://www.linfo.org/standard_output.html}{standard output} if you are interested. Figure public domain courtesy of Wikipedia.\label{fig:iostreams}}
+\end{marginfigure}
+
+%Obviously sending a keyboard command would be considered as the \texttt{stdin} stream; the computer would then produce and output stream which you would see on your terminal. The \texttt{stdout} stream is where 
+
+
+If I want to capture all of the output from a program and save it to a file, the most efficient way to do it is to tell the program to direct its output streams to a file. We can do this easily:
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true, language=Bash]
+$ ./PROG_NAME > FILENAME
+\end{lstlisting}
+\noindent The \texttt{>} symbol tells the program to send the \verb|stdout| stream to \texttt{FILENAME}. Take care with this though because if \texttt{FILENAME} already exists, this will completely overwrite everything in that file. If we want to append to an already existing file, we use the \texttt{>>} operator:
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+$ ./PROG_NAME >> FILENAME
+\end{lstlisting}
+\noindent If the program prints both the \verb|stdout| and \verb|stderr| streams, we might want to capture both. We can do this in one of two ways: redirect both streams to the same file, or redirect each stream to its own file. 
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+# Send both streams to one file
+$ ./PROGNAME &> FILE
+# Send each stream to separate files
+$ ./PROGNAME > FILE1 2> FILE2
+\end{lstlisting}
+
+% \textbf{TODO: Move some of this to a notebook?}
+% \begin{tcolorbox}[sharp corners=all, colback=white!75!green, title=Try it Yourself]
+% Complete Exercise $1$ in the ``lab1-amsat.introduction.ipynb'' Jupyter notebook.
+
+% \end{tcolorbox} 
+
+Note that the files to which you save your output will be on the AMSAT, not your lab machine. To move them to the lab machine we can use the \href{https://www.ssh.com/academy/ssh/sftp-ssh-file-transfer-protocol}{SSH file transfer protocol} or \verb|sftp|. Similar to the \verb|ssh| command we need to note the address and location of the file we want on the remote machine, and the location of where we want the move the file on our local machine. The syntax is simple:
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+$ sftp USER@REMOTE:PATH/TO/SOURCE /PATH/TO/DESTINATION
+\end{lstlisting}
+Let us assume we saved the output of \verb|cubesatsim| to a file called \verb|output.txt| in the \verb|CubeSatSim| directory, and we want to move this file to the \verb|Documents/AMSAT/| folder on our lab computer.
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+$ sftp pi@cubesatsim1.local:CubeSatSim/output.txt ~/Documents/AMSAT/output.txt
+\end{lstlisting}
+If we have typed everything correctly we will be prompted for the AMSAT password and the file will be copied to our \verb|AMSAT| folder. Try this yourself, replacing \verb|output.txt| with whatever filename you chose when using the \verb|./cubesatsim &> FILE| command.
+
+The next issue we face is parsing this data. The AMSAT programs produce (somewhat) human-readable data, but we will find that we cannot simply load our files into, say, Excel, because they are not in a machine-readable (i.e. structured data) format. The solution to this is straight-forward but a bit tedious: at its most simple, we search for a pattern in a string, e.g. 
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true, language=Python, showstringspaces=false]
+if "Some string" in line_of_text:
+    # operate on that line
+\end{lstlisting}
+
+\noindent and carry on. A more advanced but rigorous approach is to use 
+\textbf{regex} or \href{https://www.gnu.org/software/gnulib/manual/html_node/Regular-expressions.html}{``regular expression'' matching} to search the data and extract the pieces that we need.\footnote{The Python \texttt{re} module is excellent for this; however it is a more esoteric approach than the simpler string method.} This is essentially like an automated \verb|ctrl+f| in programming form. Whichever method we opt to use, we need to understand how the data is presented, hence the importance of examining the output of the programs before we develop a plan to parse it. We will cover this in more detail in the AMSAT practicals.
+
+
+\section{Exercises}
+
+In our AMSAT practicals, we will be doing the bulk of our work in Jupyter Notebooks. On each lab machine we have provided a notebook which will provide you with an introduction to the AMSAT and how to interface with it using Python; a similar notebook can be found on BrightSpaces. You will additionally perform the following experiments:
+
+\begin{tcolorbox}[sharp corners=all, colback=white!75!green]
+%[width=\linewidth, sharp corners=all, colback=white!95!black]
+\begin{itemize}   
+\item Placing the AMSAT on a turntable, record the voltage produced by the solar panels as a function of time. Exporting this data to a Jupyter notebook, determine the angular rotation rate of the AMSAT. The best way of doing this will be through a Fourier analysis of the voltage data; scipy and astropy contain many useful libraries for this.
+\item Determine the angular acceleration using the onboard accelerometer. How does this compare to what you indirectly infer from the solar panel voltages, and what can you say about the accuracy of the two methods, and the tolerance of the turntables?
+\item How does the degradation of solar panels affect the output voltage? You can explore this by covering part of the panels with paper and tape (do not apply tape directly to the panel surface) or alternatively by carefully coating one of the panels with chalk dust. How does the voltage and current change with fraction of the panel that is available?
+\item When you query a sensor over ssh (perhaps through a Jupyter notebook) it will take a finite time to execute. What is the delay introduced by the groundstation (i.e. your computer), compared to on-board processing? Is this constant, or does this change if the AMSAT is trying to do several things at once? You can explore this with the \verb|time| command either from the terminal or through Python.
+\end{itemize}
+
+\end{tcolorbox} 
+
+
+Each of the exercises above should be answered with a one page write-up, including where necessary any plots and figures. Focus on results and discussion rather than method or background.

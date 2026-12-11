@@ -1,0 +1,28 @@
+
+% Fortunately we have simplified this process for you. On your lab machine you will find the script \verb|parse_cubesatsim_output.sh| in the \texttt{AMSAT} directory. You are welcome to open this file in a text editor to explore how its written, but for our purposes it will be sufficient to simply execute the script. It is important to note though that this script requires a data file that you want to parse, so make sure you have successfully copied the data file from the AMSAT. To run this script, open a terminal, make sure you are in the \verb|AMSAT| directory, and type:
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+% $ ./parse_cubesatsim_output.sh FILE
+% \end{lstlisting}
+% \noindent replacing \verb|FILE| with whatever filename you chose for your data. This will parse the file, extract the sensor data, and save the data to two new files: \verb|bme280_data.csv| and \verb|mpu6050_data.csv|. Finally you are ready to do some data analysis.
+% \begin{itemize}
+%     \item 
+%         \textbf{Pre-compiled binaries} (like \verb|telem| are standalone executables and can be run simply with:
+%         \begin{lstlisting}[backgroundcolor=\color{lightgray}]
+%         $ ./<FILE_NAME>
+%         \end{lstlisting}
+%     \item
+%         \textbf{Scripts} (like Python files) require an interpreter, which must be called first:
+%         \begin{lstlisting}[backgroundcolor=\color{lightgray}]
+%         $ python <SCRIPT_NAME>.py
+%         \end{lstlisting}
+% \end{itemize}
+
+% The \verb|telem| and \verb|cubesatsim| tools are binaries -- that is, they are ready to run on their own without any need for an interpreter to translate the code into something the computer can understand. Scripts, on the other hand, are not stand-alone and these do require an interpreter -- when we write code in Python, the computer needs to use the Python interpreter to understand what our code means. 
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}]
+% # Method 1
+% $ ./<SCRIPT_NAME>
+% # Method 2
+% \end{lstlisting}
+
+% It is important to note the \verb|./| (``dot-slash'') in front of the script name. 
+

@@ -1,0 +1,47 @@
+% As an example, let us say we have created a local repo called \verb|gamma-pipeline|. Our spectra are stored in a directory we call \verb|data|. If we want to write a robust code that 1) does not care where we put our \verb|gamma-pipeline| folder and 2) does not care what operating system we use, we can implement something like this:
+
+% \begin{figure*}
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}, language=Python, showstringspaces=false]
+% # using os
+% import os
+% DATA_DIR = 'data'
+% FILENAME = 'some_filename.Spe'
+% FILEPATH = os.path.join(DATA_DIR, FILENAME)
+
+% # or using pathlinb
+% from pathlib import Path
+% DATA_DIR = Path('data')
+% FILENAME = 'some_filename.Spe'
+% FILEPATH = DATA_DIR / FILENAME
+% \end{lstlisting}
+% \end{figure*}
+
+% \noindent This ensures that we are using relative paths rather than absolute paths, and can prevent a substantial amount of misery.\footnote{While \texttt{pathlib} is probably the ``nicest'' to work with, you might find you prefer \texttt{os} instead, and the latter can be helpful if you are dealing with older versions of Python.}
+
+%For example, let us say this particular pipeline needs to read a spectrum file called \verb|bgo-ba133-300s.Spe|. The person responsible for the parsing section of code uses a Mac computer and they are storing all the spectrum files in a subdirectory of their \verb|Documents| folder. On a Mac the path to this file is:
+
+% \begin{figure*}
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+% /Users/SpaceFan/Documents/spectrumdata/bgo-ba133-300s.Spe
+% \end{lstlisting}
+% \end{figure*}
+
+% Thinking it will make things easier, they implement the following lines of code to tell their program where to look for the spectrum data:
+
+% \begin{figure*}
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true, language=Python]
+% DATA_DIR = "/Users/SpaceFan/Documents/spectrumdata"
+% FILENAME = "bgo-ba133-300s.Spe"
+% spectrum = data_parser(os.path.join(DATA_DIR, FILENAME))
+% \end{lstlisting}
+% \end{figure*}
+
+% On the surface this makes sense for the person developing this code. If they share it with another person on their team and that person is using Windows 7, that person may have the idea to create the same directory structure; but their path will look different:
+
+% \begin{figure*}
+% \begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+% C:\Users\Physics Nut\My Documents\spectrumdata
+% \end{lstlisting}
+% \end{figure*}
+
+% This means if the second person attempts to run the original code, it will not work. 

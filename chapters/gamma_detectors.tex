@@ -1,0 +1,320 @@
+% chapter on gamma ray detectors; written by Robert, adapted by Andrew
+\chapter{High energy detectors}
+
+\begin{tcolorbox}[colback=red!5,colframe=red!75!black,title=\textbf{Important
+      --- Radiation Safety}] 
+The radioactive sources in the lab are low intensity sources (provided they remain outside your body) but you must take certain sensible precautions: 
+\begin{enumerate}
+\item Sources must only be used with the explicit consent of the lab instructor. 
+The sources must be signed in and out, and only by the lab instructor. 
+\item The sources must be handled carefully. Plastic tweezers should be used
+  when handling to protect the sources. Hold them at the top or the edge. Do
+  not hold them in the center (either with tweezers or with fingers) --- there
+  is a risk that you will damage the protective slide. 
+\item There shall be no food or drink in the laboratory. 
+\end{enumerate}
+\end{tcolorbox} 
+
+Gamma-ray astronomy is the study of astrophysical objects via the detection of their energetic photons, which can range from 10 keV to hundreds of GeV in energy. Energies below 10 keV are generally described as being x-rays.
+
+In order to efficiently detect \textgamma-ray emissions from astrophysical sources, the correct scintillator and/or detector combination needs to be used, as each detector is sensitive over a particular part of the electromagnetic spectrum, with a quantum efficiency that varies with respect to energy.
+
+In this lab you will calibrate and characterize different \textgamma-ray detectors. Each type has flown on past and present \textgamma-ray astronomy missions. You will examine the behavior of these detectors and write a report discussing their performance and suitability for different space missions.
+
+The experiments you do will follow the pre-flight tests performed on the detectors for the Fermi Burst Alert Telescope, documented in Bissaldi et al. (2009). You should read this paper, which can be found on BrightSpace. 
+
+You will be assessed based on your code, which is to be submitted to GitHub, and your final report, which is to be no less than 5 pages and no more than 10 pages including tables and figures. Your final report should include both a presentation of your results and a discussion about the characterization of the detectors and their suitability for space missions.
+
+\section{Theory and background}
+
+\gmray~ detectors work by converting the energy deposited by high-energy photons when they interact with the detector material into measurable electrical signals. To do this, they use the deposited energy to excite electrons within the crystal structure. These excited electrons generate an electrical signal, which is measured and digitized. Since the number of excited crystal electrons increases with the amount of energy deposited in a detector, the size of this response measures the energy deposited by the \gmray.\footnote{While the energy deposited by each incoming photon is typically tens to hundreds of keV, the bands within the crystral structure of the detector crystal are typically on the order of a few eV. This means that the energy deposited by each high-energy \gmray\, produces a macroscopically detectable number of excitations, and so a measurable detector response.}
+
+For each incoming photon, the output from the detector is digitized. This adds a count into the appropriate digital energy channel. Once many \gmray s have entered the detector and deposited (some or all of) their energy, the resulting spectrum consists of the number of counts in each channel.
+
+The detectors you are required to investigate are:
+
+\begin{itemize}
+    \item 
+        a Cadmium Telluride detector (CdTe);
+    \item  
+        a Thallium-doped Sodium Iodide detector (NaI:Tl); and
+    \item 
+        a Bismuth Germanate detector (BGI).
+\end{itemize}
+
+These represent two types of detector, which are distinguished by how they convert excited electrons into an electrical output. These are:
+
+\begin{itemize}
+    \item 
+        Solid state detectors (CdTe and high-purity germanium, or HPGe) directly detect the energy absorbed from ionizing radiation as an electrical current generated when the high energy photon deposits energy and excites electrons into the conduction band of the material.
+    \item 
+        Scintillator detectors (NaI and BGO) have crystals which absorb high-energy photons and re-emit low-energy photons at visible wavelengths. A photomultiplier (usually a photomultiplier tube [PMT]) is used to convert this light into an electrical signal that can be amplified and digitized.
+\end{itemize}
+
+Make sure that you understand the differences between the physics of these two detector types: they are fundamental to understanding the similarities and differences between the resulting spectra. You will need to address this topic in your report and use it to inform you discussion.
+
+\subsection{Radioactive sources}
+
+You will use pre-calibrated radioactive sources to determine the spectral response of the lab detectors. We will use 4 radioisotopes in this lab. These radioisotopes consist of unstable nuclei, which decay over time via \textalpha, \textbeta, or \textgamma-decay to a stable nucleus. The decay schemes for these radioisotopes are shown in Table~\ref{tab:source-activities}.
+
+\begin{table*}[h]
+% \begin{fullwidth}
+  \centering
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}c c c c c}
+    \toprule
+    Isotope
+    & Decay Mode
+    & Half-life $\tau_{1/2}$ / yr
+    & Energy / keV
+    & Emission Fraction \\
+    \midrule
+    $^{60}$Co  & \betaminus  & $5.2714(5)$ & $1173.228(3)$  & $0.9985(3)$   \\
+               &             &             & $1332.492(4)$  & $0.999826(6)$ \\
+    \addlinespace[6pt]                                      
+    $^{133}$Ba & EC          & $10.537(3)$ & $53.1622(6)$   & $0.0214(3)$   \\
+               &             &             & $79.6142(12)$  & $0.0265(5)$   \\
+               &             &             & $80.9979(11)$  & $0.329(3)$    \\
+               &             &             & $276.3989(12)$ & $0.0716(5)$   \\
+               &             &             & $302.8508(5)$  & $0.1834(13)$  \\
+               &             &             & $356.0129(7)$  & $0.6205(19)$  \\
+               &             &             & $383.8485(12)$ & $0.0894(6)$   \\
+    \addlinespace[6pt]       
+    $^{137}$Cs & \textalpha  & $30.09(11)$ & $661.657(3)$   & $0.8499(20)$  \\
+    \addlinespace[6pt]       
+    $^{241}$Am & \textalpha & $432.2(6)$  & $26.3446(2)$   & $0.024(3)$    \\
+               &             &             & $33.1963(3)$   & $0.00121(3)$  \\
+               &             &             & $59.5409(1)$   & $0.3578(9)$   \\
+    \bottomrule
+  \end{tabular*}
+  \caption{Properties of nuclides used in this experiment, including decay
+    modes, half-lives, and photon energies of major emission peaks. Data from
+    appendix B of Gilmore et al. 2008\label{tab:source-activities}}
+    % \end{fullwidth}
+\end{table*}
+
+For decay by \textalpha\, emission, we may look at $^{241}$Am as an example to help us understand the process. This has a half-life of 432 years, and decays to $^{237}$Np by emitting an alpha particle, which is just $^4_2$He. In doing so, it populates excited levels in $^{237}$Np, one of which is the $^{5^-}_2$ level at an excitation energy of 59.5 keV. After 67 ns, this level decays to the ground state of $^{237}$Np via emission of a 59.5 keV X-ray.
+
+$^{60}$Co  on the other hand has a 5 year half-life and decays by \betaminus\, emission to $^{60}$Ni. This decay populates the $4^+$ excited state in $^{60}$Ni, which promptly undergoes a rapid cascade (on picosecond timescales) to the ground state in this stable nucleus, emitting two \textgamma-rays with energies of 1173.2 keV and 1332.5 keV.
+
+Table~\ref{tab:source-activities} contains some details about the principal emission lines that you will encounter inthe lab, including the nominal energy of the transition and the fraction of decays that result in emission of a photon of that energy. Note, this table does not contain all the emission features seen with these isotopes. You would need to consult catalogs of reference spectra to correctly identify all the decay features, especially when trying to analyze lower-energy features in spectra from high-resolution detectors. One example of such a databse is the \href{https://gammaray.inl.gov/SitePages/catalog_ge.aspx}{Gamma-ray Spectrometry Catalog}, hosted by the Idaho National Laboratory.
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.9\linewidth]{graphics/he_detectors/decayscheme.png}
+    \caption{Left: the decay scheme of $^{241}$Am to $^{237}$Np showing the 60 keV transition. Right: The decay scheme of $^{60}$Co to $^{60}$Ni, showing the prompt cascade of the 1173 and 1332 keV transitions. Images are modified from Brookhaven National Laboratory.\label{fig:decay-scheme}}
+\end{figure*}
+
+
+\subsection{Basics of Gamma-Ray Spectra}
+
+The radioactive source emit discrete energy lines. However, the energy spectra produced by the detectors are much more complex. High-energy photons interact with the detector by 3 principal methods:
+
+\begin{enumerate}
+    \item the photoelectric effect;
+    \item Compton scattering; and
+    \item pair production.
+\end{enumerate}
+
+These combine to produce complex spectra like that shown in Figure~\ref{fig:cs137-spectra}. The spectrum has been produced by a monochromatic source (that is, a source emitting photons of a single energy; namely 662 keV for $^{137}$Cs). We might expect that this would produce a narrow peak corresponding to that emission line; however, while we can see a clear peak (termed ``photopeak''), there are also features at lower energies caused by photons that have only \textit{partially deposited} their inident energy in the detector. Partial deposition can occur if either the $\gamma$-photon or the products of its interaction escape the detector after its first interaction.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.8\linewidth]{graphics/he_detectors/137Cs_spectrum.png}
+    \caption{An energy spectrum showing the 662 keV photo-peak of $^{137}$Cs as detected by a NaI:Tl detector. Figure originally from Oregon State University.\label{fig:cs137-spectra}}
+\end{figure}
+
+In this figure, we see the following features:
+
+\begin{itemize}
+    \item the Compton feature, a continuous spectral feature caused by \textgamma-rays scattering off electrons and then escaping the detector;
+    \item the electron-position escape peaks, where pair production happens close enough to the edge of the detector that one or both of these particles escapes, carrying away its rest-energy; and
+    \item X-ray escape peaks, where a \textgamma-ray undergoes photoelectric absorption near the detector surface and the resulting photoelectron escapes, carrying away its kinetic energy and leaving behind just the binding energy taken to eject it.
+\end{itemize}
+
+In principle, if the source activity is high compared to the detector response and readout times, we may also see significant numbers of counts above the photopeak due to count pile-up. This happens when two photons enter the detector sufficiently close together in time so that the detector cannot distinguish between them. In practice, unless the source is very active or the detector takes a very long time to process each \textgamma-ray event, pile-up happens so rarely that the spectrum falls off rapidly beyond the photopeak. You will need to discuss these processes in your final report.
+
+
+\section{Experiment}
+\label{sec:he-experiment}
+
+\subsection{Problem statement}
+\label{subsec:he-prob-state}
+For this portion of the laboratory you will be tasked with calibrating and characterizing the performance of the detectors. This is done so that you can compare and contrast the detectors, commenting on similarities and differences, as well as strengths and weaknesses, and comment as well on the suitability of certain detectors for certain missions. 
+
+Because our spectral data is composed of channels and counts, you must first calibrate each detector to determine its energy response. To characterize the performance of a detector, you must determine: 
+
+\begin{enumerate}
+    \item the energy resolution as a function of energy;
+    \item the absolute and intrinsic efficiencies as functions of energy; and
+    \item the off-axis performance of the detector, e.g. efficiency as a function of angle.
+\end{enumerate}
+
+You will need to develop an appropriate set of \textbf{data analysis pipelines}, which means that you will write a set of scripts that take inputs as spectral files and appropriate configuration information, and output the appropriately analyzed data products, including tables and graphs.
+
+\subsection{Data Collection}
+\label{subsec:he-data-collect}
+You will collect your data from the specified detectors, working in small groups and sharing this data with your team members. It is your responsibility as a group to ensure clear communication among yourselves, such as agreeing on a consistent approach to documenting data collection, naming conventions, and so on. Be aware that if any information is missed, there may not be time to repeat the data collection.
+
+\subsection{Data Extraction \& Analysis}
+\label{subsec:he-analysis}
+The spectra will be saved as either \verb|.mca| (for the CdTe detector) or \verb|.Spe| files (for NaI and BGO), which are plain ASCII text files. These can be opened with any text editor (such as Notepad on Windows or TextEdit on Mac), which means they can also be read with Python.
+
+Within your pipeline, you will probably need to write Python functions that take the files, return the spectrum (and any important metadata) in a common format to pass to the next stage of the pipeline.\footnote{It would be wise to plan ahead in this regard, and create a clear ``action plan'' for processing your data.}
+
+Once the data is collected, you will need to analyze it by fitting models to the spectra. A best approach is to fit a parametric model to each of the photopeaks, as you can determine the parameters of that model (e.g. line position, width, and area) and use these results in your calibration and characterization.
+
+Typically when dealing with spectra, our first approach is to fit a Gaussian line profile of the form:
+
+\begin{equation}
+    f\left(x; \mu, \sigma^2, A\right) = \frac{A}{\sigma \sqrt{2\pi}}\exp \left(-\frac{(x - \mu)^2}{2\sigma^2}\right)
+\end{equation}
+
+\noindent While this is a good place to start, it is not going to completely describe both the continuum and the line; and in some cases, particularly where there are multiple poorly resolved decay channels, it may not be possible to fit the spectral line components separately.
+
+As such your pipeline should be able to handle compound models that are more complex than a simple Gaussian. You may choose to fit a Gaussian superimposed on a low-order polynomial as a first attempt. This would allow you to extract your Gaussian parameters as well as the ``nuisance'' background parameters which you can likely ignore.
+
+It is also advisable to attempt to fit one line at a time. It may be tempting to fit the whole spectrum, but the actual shape is incredibly complicated and requires considerable physical modeling, which is beyond the scope of our tasks here. Instead, identify regions of interest within which you can model the spectrum using a simple Gaussian model.
+
+You may also find it necessary to subtract the background count rate first before attempting to fit the spectrum. This is particularly important for low-activity sources where the shape of the spectrum can be ``muddied'' by the background. Examining your data prior to writing any routine like this is your best approach.
+
+Finally, you should consider whether you want to work with raw counts or a count rate. It may seem unimportant, but it can matter greatly later on, such as when you are trying to subtract a background.
+
+It hopefully goes without saying that all fitted parameters should be reported with their respective uncertainties, and these uncertainties much be propagated through to any derived quantities. If you are using the \verb|curve_fit| function from the \verb|scipy| module, you will want to extract the covariance matrix from each fit to help you here.\footnote{Ideally, uncertainties would be placed on the data themselves as well; though this is less important here. Poisson statistics mean the uncertainty is the square-root of the number of counts, but this can backfire spectacularly if the number of counts is below 20; even more so if the count rate and background rate are comparable in size.}
+
+\subsection{Calibrating the Detector}
+\label{subsec:he-calib}
+
+Once you have collected your spectra, you will need to work out how to relate the digital channels to the absolute energies. You know the energies of the photopeaks, and by fitting models to your spectra you can determine the channel containing the centroid of your photopeak. With these two pieces you can plot the channel-energy pairs and fit a calibration model to find the conversion factor between energy and channel.
+
+The resulting plot, showing how the photopeak channel number varies with incident photopeak energy, is your calibration curve. The importance of this step cannot be understated, especially when attempting to identify \textgamma-ray transitions in unknown sources.
+
+Detectors are most useful if their energy calibration is linear, in which case the calibration curve has the form:
+
+\begin{equation}
+    E = c_1 \times \mathrm{channel} + c_0
+\end{equation}
+
+\noindent This should of course be tested (not assumed!) by fitting a higher order polynomial and checking to see if the higher coefficients are consistent with 0. For some detectors, you should consider which sources to use for this calibration depending on the energy response of that detector.
+
+\subsection{Characterizing the Detector}
+\label{subsec:he-character}
+\newthought{Source Activity}
+
+The activities of the laboratory sources can be determined based on their measured activity at a fixed data. You can use the half-lives from Table~\ref{tab:source-activities} and the time elapsed since the source calibration to calculate the present activity. You will need to note which set of sources you are using; this can be done by simply checking the label on the box containing the sources (e.g. ``upstairs'' or ``downstairs'') to ensure the correct measurement date.
+
+\newthought{Energy Resolution}
+
+The energy resolution measures how well a detector can resolve or separate two peaks that are close together in energy. The resolution of a photopeak centered at some energy $E$ is:
+
+\begin{equation}
+    R := \frac{\delta E}{E}
+\end{equation}
+
+\noindent where $\delta E$ is the full-width at half maximum (FWHM) of the peak.
+
+This should be calculated as a function of energy, using the fits to the photopeaks in the on-axis spectra. You should include the main peaks from each of the isotopes, as well as any other peaks that can be clearly identified. Be careful however when attempting to measure the energy resolution for the photopeaks in $^{133}$Ba: the complex emission structure around 300 keV can produce strange results, especially in detectors with lower resolution.
+
+The energy resolution $R$ approximately varies with energy as:
+
+\begin{equation}
+    R^2 = \left(\frac{\delta E}{E}\right)^2 = \alpha E^{-2} + b E^{-1} + c
+\end{equation}
+
+\noindent which should be fit to your resolution vs energy plots for each detector (see Bissaldi et al. [2009] for more details about this relationship). The power-law behavior of this equation will be hard to see and interpret on a linearly scaled graph, so it is advisable to plot the energy-resolution plot on logarithmic axes. It may be easier to fit this equation if it is expressed in terms of $(\delta E)^2$ rather than $R^2$.
+
+\newthought{Efficiency}
+
+The efficiency of a detector is related to the fraction of events that the detector detects. For our purposes, we are concerned with the \textit{absolute} or \textit{full peak efficiency}, and the \textit{intrinsic efficiency}.
+
+The absolute efficiency is the fraction of \textit{all} emitted photons that are detected:
+
+\begin{equation}
+    \epsilon = \frac{\mathrm{count\, rate}}{\mathrm{source\, activity}}
+\end{equation}
+
+This depends both on the detector performance and on the relative geometries of the source aand the detector.
+
+The intrinsic efficiency, as the name implies, should be an intrinsic property of the detector material. It is the fraction of photons that pass through the detector and are detected:
+
+\begin{equation}
+    \epsilon = \frac{\mathrm{count\,rate}}{\mathrm{rate~that~photon~pass~through~the~detector}}
+\end{equation}
+
+The two efficiencies are related by a geometry factor $G$, accounting for the cross section of the detector as a fraction of the full sphere. You will need to devise appropriately justified models to calculate this, for which you will need to record appropriate parameters of the experimental setup. Make sure your team agrees on a procedure for doing this during your data collection.
+
+The intrinsic peak efficiency as a function of energy can be approximately described by a low-order polynomial\footnote{This relationship is empirical rather than theoretical, but it allows us to describe a simple power-law relationship across a wide energy range from 10-1000s of keV, with a ``turnover'' at low energy. We can explain the high-energy shape by arguing that the detector is less effective at stopping higher energy photons. The low-energy turnover occurs due to the slight shielding effect of the detector housing to lower energy photons.} in log-efficiency vs log-energy:
+
+\begin{equation}
+    \ln \epsilon_p = a + b \ln E + c (\ln E)^2
+\end{equation}
+
+\noindent You should fit this equation to your data and display it on your graph. The logarithmic character of this function should clearly suggest that the plot should be given on logarithmically scaled axes. You may find it easier to fit a polynomial to $\log \epsilon_p~\mathrm{vs}~\log E$, rather than working with the full equation.
+
+\newthought{Off-Axis Response}
+
+The relative response of a given detector at various angles is very important in \textgamma-ray astronomy, as the photons from astrophysical sources are quite unlikely to be centered on-axis with the front of the detector in the moving spacecraft. As such, you will need to examine the response of the detector as a function of source angle by collecting appropriate spectra at appropriate angles. It is your responsibility to determine which parameters of the detector are likely to vary as a function of angle, and which ones are unlikely to change. You can explain your reasoning (briefly) in your report.
+
+When plotting these parameters as a function of angle, it may be helpful to normalize the plots to their on-axis values. Doing so may make it easier to see off-axis variation, particularly when trying to compare different detectors.
+
+\begin{tcolorbox}[sharp corners=all, colback=white!75!green, title=Primary Summary]
+%[width=\linewidth, sharp corners=all, colback=white!95!black]
+
+Your tasks are to provide (for each detector):
+\begin{itemize}
+\item code to produce a calibration curve (channel to wavelength conversion);
+\item code to determine the energy resolution (FWHM of photopeaks) and create a plot as a function of energy;
+\item code to determine absolute and intrinsic efficiencies, plotted as a function of energy
+\item code to characterize off-axis response (change in FWHM and peak height) as a function of angle.
+\end{itemize}
+
+
+These codes should be part of a working data analysis pipeline, so it is important to ensure they all communicate well with each other and function as part of a whole.
+
+
+
+\end{tcolorbox} 
+% \begin{tcolorbox}[sharp corners=all, colback=white!75!green, title=Primary Summary]
+% %[width=\linewidth, sharp corners=all, colback=white!95!black]
+
+% What to do for the experiment here
+
+% \begin{itemize}
+% \item Code to do calibration curve (channel to wavelength)
+% \item Code to get energy resolution (FWHM of photopeaks) and make a plot as a function of energy
+% \item Code to get efficiency, absolute, intrinsic plotted as a function of enerhy
+% \item Off axis response (change in FWHM and peak height) 
+% \end{itemize}
+
+% \end{tcolorbox} 
+
+
+\section{Comparing results}
+\label{sec:he-compare-results}
+
+Once you have completed your coding and analysis, you will have one final task: comparing your results. This additionally assumes that you have submitted your (functioning!) code to GitHub. Each group will take the results from all other groups and produce a resolution vs energy plot from all of the data. It will be up to the groups and the class to coordinate on how to make this happen.
+
+\begin{tcolorbox}[sharp corners=all, colback=white!75!green, title=Primary Summary]
+%[width=\linewidth, sharp corners=all, colback=white!95!black]
+Your final task is to provide a brief (10 pg)
+\begin{itemize}
+\item Report - brief overview comparing your results to others
+\item Discuss which detectors are useful for which type of mission
+\end{itemize}
+\end{tcolorbox} 
+
+
+\section{Addendum: Building a Pipeline}
+\label{sec:he-addendum}
+
+The easiest way to build a data analysis pipeline is to first get working components for each section of your analysis, testing these individually (in Jupyter notebooks, for example) before putting them all together. A good approach would be to create separate Python files for each of the important pieces of your workflow: for example, your calibration code may be in \verb|calibration.py|, your resolution code in \verb|resolution.py|, and so on. You may even take it further and build your pipeline with classes. As discussed in the Python section, you can exploit {relative imports} here and use a module like \verb|sys| or \verb|argparse| to control command-line arguments.
+
+It is not advisable to write a ``do it all at once'' pipeline, but you should also resist the urge to allow a user too many options. Sometimes it is helpful to think in terms of command-line arguments to inform your workflow. For example, we may construct a pipeline using the \verb|argparse| module where the user can interact with it like so:
+
+\begin{lstlisting}[backgroundcolor={\color{lightgray}}, breaklines=true]
+$ python pipeline.py --detector BGO
+    --calibrate
+\end{lstlisting}
+
+Our logic here might be that we always begin with calling \verb|pipeline.py| and pass specific arguments to it; in this case there are the arguments \verb|--detector <DETECTOR_NAME>| and \verb|--calibrate|. As such, our pipeline has a clear and simple interface: it needs a detector and a function and performs that task only. Of course, we may need to save the results of the calibration before running any of the other functions, but that is easy to implement.\footnote{Another, perhaps more complicated option, is to have your pipeline load a user-defined configuration file and parse all the necessary data from that. A few popular and modern config file formats are the \texttt{.JSON} and \texttt{.YAML} formats.} 
+
+It is also important to note that you should avoid under all circumstances using fixed path names, especially if others will be running your code. While using GitHub guarantees that all team members working on the code will be using the same directory structure, the team members may have very different operating systems and thus very different path names. You can circumvent this issue with either the \verb|os| module or the \verb|pathlib| module, and by using relative paths rather than absolute paths.

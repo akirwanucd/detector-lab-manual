@@ -1,0 +1,176 @@
+
+
+% \begin{tcolorbox}[sharp corners=all, colback=white!75!green]
+%[width=\linewidth, sharp corners=all, colback=white!95!black]
+
+% Topics we should cover in the Python workshop:
+% \begin{itemize}
+%     \item 
+%         Fundamentals: syntax, variables, types, operators, loops, \verb|if-else| statements, etc
+%     \item 
+%         I/O operations: reading/writing to files, parsing text (ignore \verb|regex| because that's esoteric), context managers (\verb|with|-statements)
+%     \item 
+%         Functions (maybe touch on classes?), type-hinting, data structures; module imports
+%     \item 
+%         Fitting, modeling, etc; introduce modules like \verb|numpy|, \verb|scipy|, and \verb|matplotlib|;
+% \end{itemize}
+
+% Should put together a notebook for each session; coding exercises abound.
+
+% \end{tcolorbox} 
+
+\subsection{Python Basics}\label{subsec:python-basics}
+
+% \Large{\bf TODO: Andrew needs to trim a lot of this}
+%
+% 
+% \begin{itemize}
+%     \item 
+%         \textbf{Numeric types}: these are integers (\verb|int|), floating point (e.g. decimal, \verb|float|), and complex (\verb|complex|; we probably will not use these); we can use standard mathematical operations on these without issue.
+%     \item 
+%         \textbf{Text types}: these are strings (\verb|str|) and they are immutable (that is, we cannot modify their values); we \textit{can} use the \verb|+| operator but only with other strings and only to concatenate their values, e.g. \verb|"John" + "Mary"| would result in \verb|JohnMary|.
+%     \item 
+%         \textbf{Boolean types}: these are called \verb|bool| in Python, and have only the two constants \verb|True| and \verb|False|; they can also be represented numerically as \verb|int| types, e.g. \verb|True| is \verb|1| and \verb|False| is \verb|0|
+%     \item 
+%         \textbf{Sequence types}: these are \verb|list|, \verb|tuple|, and \verb|range| types in Python, and they are \textit{iterable} which means we can return their elements one at a time and access them by their index; for example, in the Python code above we could access the 5th element of the list \verb|numbers| by \verb|numbers[4]| (Python indexing starts at $0!$).
+%     \item 
+%         \textbf{Mapping types}: these are \verb|dict| or dictionary types, where data is stored as a list of  \verb|key: value| pairs within curly brackets, e.g. \verb|mydict={'integer': 5, 'float': 42.9}|. Values can be accessed by the key, so \verb|mydict['integer']| would return $5$.
+%     \item
+%         \textbf{Null type}: this is the \verb|NoneType| object \verb|None|, which essentially represents emptiness; a useful object we will discuss in detail later.
+%     \item 
+%         \textbf{Binary types}: these are \verb|bytes| and \verb|bytearray| types; they are like \verb|str| types in that they are enclosed in quotes (single or double), but with a \verb|b| prefix, e.g. \verb|b'Hello'| or \verb|b'\x05\x00'|. 
+% \end{itemize}
+%
+%
+  %For numerical variables we can perform mathematical operations on them with the standard operators like \verb|+|, \verb|/|, and \verb|*|; for \verb|str| variables we can only use \verb|+| to concatenate them with other \verb|str| variables. Structures like \verb|dict| and \verb|list| types are incredibly useful for organizing sets of data, and we can iterate over these structures in loops to perform more complex operations.
+
+% \textbf{Variables} are simply a way to store a value in the computer's memory, and are created with a name and assigned a value with the \verb|=| symbol, e.g. \verb|y = 7|. We can perform operations on these variables and manipulate them like we would with any mathematical formula. 
+
+% We often use operators  with \verb|if| statements, e.g. 
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,
+% backgroundcolor=\color{lightgray}]
+% if (x < 1) and (x > 3):
+%     # do something
+% if (x > 5) or (x % 5 == 0):
+%     # do something
+% if not (x % 2 ==0):
+%     # do something
+% \end{lstlisting}
+
+% A companion to the start standard logical operators are so-called ``bitwise'' operators"
+
+% \begin{table}[h]
+%     \centering
+%     \begin{tabular}{cll}
+%         \verb|x & y| & Bitwise AND & Bits are in both x and y \\
+%         \verb|x| | \verb|y| & Bitwise OR & Bits are in x or y or both \\
+%         \verb|x ^ y|  & Bitwise XOR & Bits are in x or y but not both \\
+%         \verb|~x| & Bitwise NOT & Bitwise negation (all 0's become 1's)
+%     \end{tabular}
+% \end{table}
+% A companion to the start standard logical operators are so-called ``bitwise'' operators", but we will not spend so much time on these compared to the relational operators. You can find a few exercises with these operators in the bonus Jupyter notebook.
+
+
+%Since these represent boolean operations, we can construct a truth table to help us better understand what is happening with these bitwise operations. We will ignore the bitwise NOT for this; when we get to our discussion about masks it will become more important. 
+
+% \begin{table}[h]
+%     \centering
+%     \begin{tabular}{ccccc}
+%         x & y & x \& y & x|y & x \verb|^| y \\
+%         \hline
+%         False & False & False & False & False \\
+%         False & True & False & True & True \\
+%         True & False & False & True & True \\
+%         True & True & True & True & False
+%     \end{tabular}
+% \end{table}
+
+% Operators are important for conditional control over the execution of a code, which we saw in our code above. Specifically, 
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,
+% backgroundcolor=\color{lightgray}]
+% for number in numbers:
+%     if num % 2 == 0:
+%         square = number**2
+%         result.append(number)
+%     else:
+%         print(f"{number} is not even.")
+% \end{lstlisting}
+
+% \noindent checked each element in the list \verb|numbers| and only squared that value if it was an even number. We could extend our control over this by saying we only want to do the square if the number is even and is also less than, say, 10:
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,
+% backgroundcolor=\color{lightgray}]
+% for number in numbers:
+%     if (number % 2 == 0) and (number < 10):
+%         # etc
+% \end{lstlisting}
+
+% \textbf{Andrew: including this in a notebook; make them use other operators to control the code} 
+
+% \newthought{Controlling the flow}
+
+% This is where the power of programming truly shines. By controlling the flow of our code, we can fine-tune how the code behaves under specified conditions and create programs as simple or sophisticated as we like. We are mainly interested here in \textbf{conditional statements}, \textbf{loop statements}, and \textbf{exceptions}. Whatever statement we are using, it is important to note that each statement has a header and a body, where the header is terminated with a colon (\verb|:|) and the body contains the statements we want to execute based on the evaluation of the header.
+
+% You have seen conditional statements above with the \verb|if-else| syntax. As the name implies, these are boolean expressions tell Python to only execute some block of code only if certain conditions are met. The simplest form is the \verb|if| statement, which will only make one thing happen if the condition is true; if we want something else to happen if the condition is false, we can use \verb|else|. We can use ``chained conditionals'' for cases where there are several possibilities we want to capture, in which case we through in an \verb|elif| statement between \verb|if| and \verb|else| as many times as we need.
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,
+% backgroundcolor=\color{lightgray}]
+% for number in numbers:
+%     if num < 10:
+%         # do something here
+%     elif num % 2 == 0:
+%         # do something else
+%     else:
+%         # do the last thing
+% \end{lstlisting}
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,
+% backgroundcolor=\color{lightgray}]
+% for number in number:
+%     if number % 2 == 0:
+%         continue
+%     print(f"{number} is odd.")
+
+% for number in number:
+%     if number % 2 == 0:
+%         pass
+%     print(f"{number} is odd.")
+% \end{lstlisting}
+
+% In the first loop, our code will correctly tell us which numbers are odd. While at first glance it may look as though our second loop will do the same, the \verb|print| statement will actually print \textit{every} number in the list and declare them all to be odd, which is not what we want. This is because \verb|continue| tells the code to return to the control \verb|if| statement when the number is even and start at the next element, effectively skipping even numbers, whereas \verb|pass| just says ``Okay, keep going'' and passes on to the \verb|print| statement.
+
+% Another fun way to approach iterations is with \textbf{list comprehension}, where we can create new lists using a more compact syntax. For example, we could create a variation of our square-the-number example and compress it all down to a single line:
+
+% \begin{figure*}
+% \begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}]
+% evens_squared = [number**2 for number in numbers if (number % 2 == 0)]
+% \end{lstlisting}
+% \end{figure*}
+% \noindent Such syntax should be used with caution, however. While it can accomplish a great deal with fewer lines, it can make diagnosis quite difficult when things go awry. Additionally, excessively long list comprehension statements can violate PEP standards unless they are split over more than one line -- in which case a standard loop structure may as well be used.
+
+% Now, we present the above with a very important caveat: it is ultimately \textit{bad Python practice!} To see why this can be problematic, examine the following code:
+
+
+% \begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+% fruits = ['apple', 'pear', 'carrot', 'banana']
+% fruit_found = False
+
+% try:
+%      for i in range(len(fruit)):
+%          if fruits[i] == 'apple':
+%              found = true
+% except Exception:
+%       pass
+
+% if fruit_found:
+%     print("An apple is in the list")
+% else:
+%     print("No apples are in the list")
+% \end{lstlisting}
+
+% Before you run this code, try to spot the three mistakes. When you do run the code, you will see the output ``No apples are in the list'', which is clearly incorrect. Why do we get this output? If we adjust our \verb|except Exception:| statement to capture and print the exception, what happens? 
+
+% The big problem here is that our exception catcher tries to catch \textit{all} exceptions, and even if we print those exceptions we have given our code no way to actually fix the problem. This is lazy code, and further violates the Zen of Python (``Errors should never pass silently''). At the very least we want to log the error; but ideally we should attempt to write better code and anticipate the exceptions that might arise. We should only ever use \verb|pass| in these situations as a placeholder to which we can return later and write better code. Remember that the purpose of an exception is to stop our code when something breaks, and if something breaks we probably should try to fix it so it does not break again.
+%

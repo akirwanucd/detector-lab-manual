@@ -1,0 +1,771 @@
+% chapter on Python and github
+% TODO: include information about binary types in Python?
+\chapter{Computing fundamentals}
+\label{ch:python}
+
+\section{Python}
+\label{sec:python}
+\subsection{Why Python?}
+\label{subsec:python-intro}
+
+% Why they need to learn Python, some links to good online courses
+{Python} is an open-source, easily accessible, and powerful programming and scripting language which has become increasingly popular in a variety of disciplines, particularly astronomy and physics. The most accessible and practical use of the language is with the Raspberry Pi computer and other microcontrollers, as these are especially well-documented by DIY enthusiasts, ``makers'', and electronics hobbyists. We see it used in higher-level situations as well: for example, CubeSats and nano-satellites often have software/hardware interfaces controlled with the Python language, and state-of-the-art telescopes like the James Webb Space Telescope (JWST) feature data reduction pipelines written almost entirely in Python. 
+
+Perhaps most attractive is the simplicity and human-like syntax of the language; this ease of use has made Python a choice language for statistics, machine learning, and data reduction and visualization. Additionally, its popularity has led to the community development of countless tools (called ``modules'' or packages) that can be imported into your workspace and used with minimal effort, preventing the need to ``reinvent the wheel'' when writing your own code for data analysis. Overall it is a user-friendly and easy-to-learn language that offers accessibility to a host of disciplines for both the humble beginner and the seasoned programmer. 
+
+Some of you may have prior experience with Python, though we anticipate that few of you will have experience using it to write more extended software or for interfacing with hardware. In our practical sessions, we will be helping to lay a foundation for your learning in this respect in order to prepare you not only for upcoming modules, but for your future careers as well. To this end we have provided a number of resources for you to utilize throughout the course; as our laboratory time is limited, it is expected that you consult these references outside of our scheduled times, and familiarize yourself with some of the fundamentals prior to our sessions. For ease of reference you can find these supplementary sources at the end of this section.
+
+\subsection{Installation}\label{subsec:python-install}
+
+{There are several ways} to install Python, and the method you choose really depends on what you are most comfortable doing. The easiest method by far is through the Anaconda distribution platform, which has two ``flavors`` or installations from which to choose: \href{http://conda.pydata.org/miniconda.html}{miniconda} and \href{https://www.anaconda.com/download}{anaconda}. Both of these version rely on the same underlying architecture which installs both Python and the command-line tool \verb|conda|. Miniconda is a lightweight version which only installs the bare minimum (that is, \textit{only} Python and \verb|conda|), while Anaconda includes a massive collection of pre-installed packages that are commonly used in scientific computing. 
+
+For this course we recommend the `anaconda` package. Full details of how to use the architecture can be found on their website, and you have the option to create an account or skip registration; it is easiest to simply skip registration and proceed to the download. Once it is installed, you can access the Anaconda Navigator and open a Jupyter Notebook to get started. You should spend some time getting to know the Navigator. 
+
+If you feel adventurous and want to use the command line, you can access the command prompt by using the Windows Start Menu (if you are using Windows), or find it within the Anaconda Navigator. On MacOS or Linux, you can open up a terminal and type \verb|conda activate|. Once you've activated miniconda you should see something like
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+(base) C:\Users\YourUsername>   # for Windows
+[...]
+(base) user@hostname:-$       # for Mac/Linux
+\end{lstlisting}
+
+Throughout this handbook, we will present all operations from the command line or terminal in the style:
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ [code goes here]
+\end{lstlisting}
+
+\subsection{Virtual environments}\label{subsec:python-venv}
+
+{By default}, miniconda will activate the ``base`` environment so you might see \verb|(base)| at the beginning of the command line. Environments are a useful way to keep your installed packages compartmentalized. This is especially important if you're designing some kind of software that other people might want to download and install, as it ensures that all the necessary \textit{dependencies} (the packages that your project depends on to work) are satisfied within that project environment. It also prevents you from accidentally removing a package that your computer might need in order to run, or from adding a different version of a package that might conflict with a similar package on your computer. While the Anaconda ecosystem is generally quite good at handling dependency conflicts, it's still best practice to create a \textit{virtual environment} for your project to keep things clean. 
+
+To create an environment, you can simply open the command terminal and type 
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ conda create -n NAME
+\end{lstlisting}
+
+The \verb|conda| commands \verb|activate NAME| and \verb|deactivate NAME| will either activate or deactivate an environment you have named \verb|NAME|. You can install packages using the \verb|install| command. For our course, the most useful packages are \texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}, and \texttt{jupyter}. We will discuss packages in more depth shortly.
+
+\begin{tcolorbox}[sharp corners=all, colback=white!75!green]
+%[width=\linewidth, sharp corners=all, colback=white!95!black]
+
+Coding Exercise:
+
+Use the \verb|conda| package to create a virtual environment called \verb|spacelab| and install the four packages listed above.
+
+\end{tcolorbox} 
+
+
+\newthought{Language Structure}
+
+As discussed above, a stand-out feature of Python is its \textit{syntax} or structure. Since Python was designed as a teaching language, it was important early on to have a structure that is simple and natural. To demonstrate this, let us a consider a simple problem. 
+
+We want to write a code that takes a list of numbers, checks each number in the list to see if it is even or odd, and makes a new list of the squares of only the even numbers. No matter the programming language we choose, the first step we should always take is to plan out our goals. What is the problem? What steps do we need to take to solve it? How do we put it all together to test it? One helpful method is to use ``pseudocode'', which is essentially just an informal, plain-language description of your algorithm. For our problem, we could have the following pseudocode:
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+PROCEDURE: find even numbers in a list 
+    and return their squares
+CREATE empty list called result
+READ list of numbers
+FOR each number in numbers
+    IF number is even, THEN
+        square = number x number
+        APPEND square to result
+    ELSE number is odd, then
+        PRINT the number is an odd number
+RETURN result
+\end{lstlisting}
+
+This uses (or tries to use) plain language to describe the steps being taken to accomplish the goal, where the we have capitalized keywords to emphasize that they are commands we want to give to the program. We have written the Python equivalent of this below. 
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+# create an empty list
+result = []
+# make a list of numbers
+numbers = [1, 2, 3, 4, 5, 10, 13, 15, 18]
+
+# check if the numbers are even or odd
+for number in numbers:
+    if number % 2 == 0:
+        square = number**2
+        result.append(number)
+    else:
+        print(f"{number} is not even.")
+
+# print the result
+print("The squared numbers are:")
+print(result)
+\end{lstlisting}
+
+This is remarkably similar to the pseudocode. Before we go further it is important that you notice a few things right now.
+
+\begin{itemize}
+    \item 
+        \textbf{Comments are useful}. Any text that is preceded by \verb|#| will be treated as a comment and ignored by Python. Use them to document your code so when other programmers read it they will be able to quickly understand what you are doing.
+    \item 
+        \textbf{Indentation matters}. Code within \verb|for|, \verb|if|, and \verb|else| statements is always indented; you can press \verb|tab| on your keyboard once, or the \verb|space| key four times to do this. It also makes the code easier to read. Python will also expect an indentation after a colon (\verb|:|).
+    \item 
+        \textbf{Colons are important}. We put them at the end of a line of code if we intend to write a statement (such as a loop) or define a function, in which case it is always followed by an indentation. We can also use colons to access element of lists and perform other powerful operations on data structures (we will get to this later).
+\end{itemize}
+
+We also see some typical Python workings here as well: iterating over a list using a \verb|for|-loop, controlling the logic or flow of the code with \verb|if-else| statements; mathematical operators like modulo division  (\verb|%|) and exponents (\verb|**|), adding new items to a list ( \verb|.append()|), and so-called ``f-strings'' which help format things for displaying to the user. And perhaps most importantly, it is easy to read. Compare the above code with its equivalent in the elder tongue of FORTRAN:
+\newpage
+\begin{figure*}[h]
+\begin{lstlisting}[language=Fortran, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+program square_evens
+   implicit none
+   integer, dimension(9) :: numbers = [1, 2, 3, 4, 5, 10, 13, 15, 18]
+   integer, dimension(9) :: result
+   integer :: i, count, square
+
+   count = 0
+
+   do i = 1, size(numbers)
+      if (mod(numbers(i), 2) == 0) then
+         square = numbers(i) ** 2
+         count = count + 1
+         result(count) = square
+      else
+         print *, numbers(i), "is not even."
+      end if
+   end do
+    
+   print *, "The squared numbers are:"
+   do i = 1, count
+      print *, result(i)
+   end do
+end program square_evens
+\end{lstlisting}
+\end{figure*}
+
+There is quite a bit going on here, perhaps most important being that we have to explicitly define the ``type'' of the variables we are using. In Python we can simply define \verb|numbers = [1, 2, 3]| and Python knows this is a list of integer values and can implicitly figure out how long the list is. In FORTRAN we have to ``declare'' that \verb|numbers| is a list of integers \textit{and} we have to tell FORTRAN how long it is (9 elements in this case). There is some similarity though with the \verb|if| and \verb|else| blocks and hierarchical indentation, and we can also see that we can end a line of code with whitespace (that is, just hit \verb|enter| and move to the next line), but even the most simple code can sometimes feel inscrutable. FORTRAN is an old language though; what if we saw a more modern example, like C++?\footnote{Interestingly, Python modules like \texttt{NumPy} primarily use the C language, and \texttt{NumPy} specifically actually calls FORTRAN software packages to do much of its numerical heavy-lifting (e.g., linear algebra and matrix operations).}
+\newpage
+\begin{figure*}[h]
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, language=C++, showstringspaces=false]
+#include <stdio.h>
+
+int main() {
+    int numbers[] = {1, 2, 3, 4, 5, 10, 13, 15, 18};
+	int numSize = sizeof(numbers) / sizeof(numbers[0]);
+    int result[numSize];
+    int count = 0;
+    int i, square;
+
+    for (i = 0; i < numSize; i++) {
+        if (numbers[i] % 2 == 0) {
+            square = numbers[i] * numbers[i];
+            result[count] = square;
+            count++;
+        }
+        else {
+            printf("%d is not even.\n", numbers[i]);
+        }
+    }
+    printf("The squared numbers are: ");
+    for (i = 0; i < count; i++) {
+        printf("%d ", result[i]);
+    }
+    printf("\n");
+    return 0;
+}
+\end{lstlisting}
+\end{figure*}
+
+Once again we see that we have to define the types of some of our variables, which we do not need to do in Python. We also have to end statements with a semi-colon, and we have to be more explicit than FORTRAN in our \verb|for|-loop by telling it exactly how many numbers to use, e.g. \verb|i = 0; i < numSize; i++| tells it to start the loop at 0 and increment each pass by 1 until \verb|i| is less than the size of \verb|numbers|. Perhaps it is easy to see why we are interested in Python, particularly if we are not intending to become computer scientists!\footnote{A strong argument can be made, however, that learning a ``statically typed'' language can deepen your understanding of Python, much like learning (or already knowing!) another language can deepen your understanding of English.}
+
+\newthought{Variables \& Types}
+
+In the Python code above, we waved away a few explanations so you could look solely at the structure of the language, particularly as compared to a few other programming languages. Python is considered a ``dynamically typed'' language, meaning that that we are not required to explicitly declare the ``type'' of a variable before using: Python just accepts that you are creating a variable and does its best to work with that. By \textbf{variable} we mean a placeholder where we have assigned some value for Python to store in memory. This assignment is simply done with a single \verb|=| sign, e.g. \verb|y=7|. We can perform operations on variables, re-assign new values to (some of) them, and otherwise manipulate them for all our computing needs.
+
+Even though you are not required to declare the type of the variable, it is still helpful to understand data types in Python: for example if you try to perform a mathematical operation such as division between a \verb|string|-type variable and a \verb|integer|-type variable, Python will certainly complain because it is the proverbial apples and oranges. We can always check the type of our variable if we need to using the in-built \verb|type()| method, for example \verb|type(y)|. Understanding data types will become especially important in later modules, so we should get some familiarity with them as soon as we can.
+
+Python has quite a few built-in data types, but the most common we will be using are:
+
+\begin{itemize}
+    \item 
+        \textbf{Numeric types} (integers, floats, and complex numbers);
+    \item 
+        \textbf{Text types} (called strings);
+    \item 
+        \textbf{Boolean types}: (like \verb|True| and \verb|False|);
+    \item 
+        \textbf{Sequence types}: (lists, sets, and ranges, collectively called ``iterables'');
+    \item 
+        \textbf{Mapping types} (dictionaries and collections);
+    \item
+        \textbf{Null type} (special case representing emptiness);
+    \item 
+        \textbf{Binary types} (bytes)
+\end{itemize}
+
+ A full list of built-in types and the operations we can use on them can be found on the \href{https://docs.python.org/3/library/stdtypes.html}{Python Standard Library} documentation page.
+
+\newthought{Expressions, Operators, \& Controlling the Flow}
+
+The behavior of standard mathematical operators should be quite predictable for you. We can further use the relationships defined by some mathematical symbols to create \textbf{relational} or \textbf{comparison operators}, which will return a \verb|True| or \verb|False| value. In Python, our relational operators are\footnote{A companion to the standard logical operators are ``bitwise'' operators", but we will not spend time on these here. You can find a few exercises with these operators in the bonus Jupyter notebook.}
+
+\begin{table}[h]
+    \centering
+    \begin{tabular}{ccl}
+        \verb|x == y| & & $x$ is equal to $y$ \\
+        \verb|x != y| & & $x$ is not equal to $y$ \\
+        \verb|x > y|  & & $x$ is greater than $y$ \\
+        \verb|x >= y| & & $x$ is greater than or equal to $y$ \\
+        \verb|x < y| & & $x$ is less than $y$ \\
+        \verb|x <= y| & & $x$ is less than or equal to $y$
+    \end{tabular}
+\end{table}
+
+\noindent Note that the order is important here; \verb|<=| will work but \verb|=<| will raise an error. 
+
+We may also want to use the logical operators \verb|and|, \verb|or|, and \verb|not|.\footnote{If you are rusty, it may be worthwhile to refresh your memory regarding \href{https://en.wikipedia.org/wiki/Truth_table}{Truth tables} and logical operations. %In short, \texttt{and} returns \texttt{True} only if both elements are \texttt{True}; \texttt{or} returns  \texttt{True} if either element is  \texttt{True}; \texttt{not} returns the opposite of a statement.
+} 
+These correspond to the logical operations of \textbf{conjunction}, \textbf{disjunction}, and \textbf{negation}, respectively, and can be thought of as a type of binary operation. For example, if we define \verb|x = 10|, we can evaluate statements like \verb|(x < 1) and (x > 3)| (which is false) or \verb|(x > 5) and (x % 5 == 0)| (which is true). 
+
+This is where the power of programming truly shines. By controlling the flow of our code, we can fine-tune how the code behaves under specified conditions and create programs as simple or sophisticated as we like. We are mainly interested here in \textbf{conditional statements}, \textbf{loop statements}, and \textbf{exceptions}. Whatever statement we are using, it is important to note that each statement has a header and a body, where the header is terminated with a colon (\verb|:|) and the body contains the statements we want to execute based on the evaluation of the header.
+
+You have seen \textbf{conditional statements} already with the \verb|if-else| syntax. As the name implies, these are boolean expressions tell Python to only execute some block of code only if certain conditions are met. The simplest form is the \verb|if| statement, which will only make one thing happen if the condition is true; if we want something else to happen if the condition is false, we can use \verb|else|. We can use ``chained conditionals'' for cases where there are several possibilities we want to capture, in which case we through in an \verb|elif| statement between \verb|if| and \verb|else| as many times as we need.
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+if statement_one:
+    # do something
+elif statement_two:
+    # do something else
+else:
+    # do something different
+\end{lstlisting}
+
+
+\textbf{Loop statements} are most commonly seen as \verb|for| and \verb|while| blocks. Above, our code looped through the elements or values of a list, which as you recall are \textit{iterable} data types in Python. If our iterable is a \verb|dict| type, we have to specify the key as well as the value and use \verb|.items()|:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+for key, value in some_dictionary.items():
+    # do something
+\end{lstlisting}
+
+Additionally, if we want to keep track of the index of each value in the loop, we can use the built-in \verb|enumerate|:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+for i, num in enumerate(numbers):
+    print(f"Index: {i} \t Number: {num}")
+\end{lstlisting}
+
+The \verb|while|-loop is also incredibly useful, as it allows us to execute a block of code while the statement is \verb|True| and exit the code when the statement is \verb|False|. Take care when using this, however, as an incorrectly written \verb|while| loop could lead to an infinite loop. A simple usage may be
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+i = 1
+while i < 10:
+    print(f"Loop: {i}")
+    i += 1
+\end{lstlisting}
+
+This simply prints the variable \verb|i| so long as \verb|i < 10|, incrementing the value of \verb|i| in each loop. When the value reaches 10, the loop exits.
+
+When using any type of loop, three common ways to fine-tune control of the loop are the \verb|break|, \verb|continue|, and \verb|pass| statements. We use \verb|break| when a condition has been met to gracefully exit the loop. The \verb|continue| statement, on the other hand, tells the program that it can skip its current loop and continue with the rest of its processes. For example, if we want to immediately exit a \verb|for| loop when a number is odd, we might have 
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+for number in numbers:
+    if number % 2 != 0:
+        print(number)
+        break
+\end{lstlisting}
+
+\noindent and the entire loop will end. If instead we want to skip the odd numbers and only print the even numbers, we could use
+
+\begin{lstlisting}[language=Python, showstringspaces=false,
+backgroundcolor=\color{lightgray}]
+for number in number:
+    if number % 2 == 0:
+        print(number")
+        continue
+\end{lstlisting}
+
+The \verb|pass| statement can sometimes be easy to confuse with \verb|continue| but it will produce very different results. We use \verb|pass| as a placeholder for empty statements, as it tells the code to do nothing. We will talk more about this in our workshops. 
+
+
+\newthought{Input/Output Streams}
+
+You will come across situations where you need to handling input and output processes: for example, if your program asks a user to provide some kind of input, or if you want to read data from a file or write data to a file. In the most simple case, we can accept input from a user with the \verb|input()| function, which will store the entry as a \verb|str| regardless of what is provided. I/O streams can be text-type, binary-type, or raw-type, and Python has functionality for handling all three of these. For this course the most common type will be text I/O, specifically from reading text files. It is important to note here that \textbf{all files are text files}, although that text may just be stored a bit differently!
+
+The standard way to handle file streams (that is, simply reading a file line by line) is with the \verb|open()| function:
+
+\begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}]
+data = open(filename, mode='r')
+\end{lstlisting}
+
+\noindent where our \verb|mode| tells the file reader how we want to handle the file. If we only want to read the file, we can simply use \verb|r|. If we want to update a file, we can use \verb|a| (append) or \verb|r+| (read and append). We may be tempted to use \verb|w| to write to the file, but beware that this truncates the file before writing: that is, it overwrites the existing data. By default, Python understands that you want to read a text file, but you can also specify \verb|b| if your data is in a binary format, e.g. \verb|open(filename, 'rb')|.
+
+To actually read the data in the file, we have a few options. The \verb|readline| method will do what it says: read a line. Note that this will read one line at a time, stopping at a ``newline'' or \verb|\n| character; but the \verb|file| object we created with \verb|open| keeps track of where it left off, so we can keep calling \verb|data.readline()| to print the next lines in the file. We can read all of the lines at once with \verb|readlines|, which stores every line as an element in a list, or iterate over the lines in the \verb|file| object with a \verb|for|-loop. When we are done with the file it is important to close the file, e.g. \verb|data.close()|.
+
+A better way to handle file reading is by using the \verb|with| statement and reading line by line:
+
+\begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}]
+with open(filename, 'r') as data:
+    for line in data.readlines():
+        # do some code here
+\end{lstlisting}
+
+\noindent This saves us from accidentally forgetting to close the file, as the file is automatically closed once the last line has been read. It is especially useful for very large files as well, since these can potentially consume large amounts of resources and we would prefer the files close when we have finished processing them.
+
+Reading the lines does little for us on its own; we want to operate on them. The raw strings need to be processed, so we can use the \verb|str| operators \verb|strip()| and \verb|split()| to clean things up a bit. The \verb|strip()| function very helpfully removes extra whitespace and line terminators like \verb|\n| and \verb|\r|, though we can specify other characters we want to remove as well. The \verb|split| function will, by default, split a string into parts (creating a \verb|list| object) by treating whitespace as a ``delimiter'', but we can specify our own delimiters as well, such as commas, colons, etc.
+
+\begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}, breaklines=true]
+with open(filename, 'r') as data:
+    for line in data.readlines():
+        # clean up the line
+        line = line.strip()
+        # split at commas
+        line_parts = line.split(',')
+\end{lstlisting}
+
+We may also want to search the lines for specific patterns, either because we want to skip those patterns or because those patterns indicate useful data in the text: 
+
+\begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}, breaklines=true]
+if "pattern" in line:
+    # do something
+\end{lstlisting}
+
+ 
+\newthought{Exception Handling}
+
+A final note is on the use of the \verb|try-except| block, which is an indispensable tool for handling \textbf{exceptions} or errors that arise when Python attempts to execute your code. For example, if you try to divide an \verb|int| type by a \verb|str| type, you will inevitably get a \verb|TypeError| because you cannot divide a number by a text string. If you try to open a file that  does not exist, Python will raise a \verb|FileNotFoundError|. How we deal with errors is called \textbf{exception handling} and you will find it incredibly important for you coding in this term and the next.
+
+The basic syntax for this type of error handling is
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+try:
+    # some statement here
+except Exception:
+    # error, you must do something else
+\end{lstlisting}
+
+It is always good to anticipate what kind of exceptions you may encounter, and a full list of built-in Python exceptions can be found \href{https://docs.python.org/3/library/exceptions.html}{in the official Exceptions documentation}. When Python encounters an error and we have not provided any means for handling it, we will be presented with something called a ``traceback''. For example, if we try to run the following line of code in a notebook:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+int(" here is a string  \r\n")
+\end{lstlisting}
+
+\noindent we can immediately see that Python is about to complain. Specifically, Python will raise a \verb|ValueError| as seen in Figure~\ref{fig:python-exception01}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{graphics/python_images/image01.png}
+    \caption{A \texttt{ValueError} raised by attempting to convert a \texttt{str}-type to an \texttt{int} type.\label{fig:python-exception01}}
+\end{figure}
+
+Tracebacks can sometimes be difficult to interpret depending on just how many things went wrong, but the general format is still the same: we are given the name of the exception, the line where this exception occurred, and a statement telling us more information about what went wrong. In this case, we see ``invalid literal for \verb|int()| with base 10:'' and the offending string we tried to convert. 
+
+If we are unsure what type of errors we might get, a safe practice is to use the following syntax:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+try:
+    # some statement here
+except Exception as e:
+    print(e)
+\end{lstlisting}
+
+\noindent where we capture the name of the exception in a variable \verb|e| and print it so we know what went wrong. In this situation, as soon as the code encounters an exception it stops executing completely. For this reason, some programmers have taken to using a \verb|pass| statement to skip the offending line code and continue with the rest of the program; as you will see in our workshop sessions, this is \textit{bad Python practice} and can lead to potentially severe problems.
+
+\newthought{Functions \& Modules}
+
+You are aware of functions in mathematics, so we will spare the boring details here. Functions in the programming sense are similar, but are perhaps better thought of as procedures or subroutines within a program. In Python we can define functions with the following syntax:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+def my_function(x):
+    y = x*6 + 3
+    return y
+\end{lstlisting}
+
+\noindent where we pass arguments to the function, the function operates on those arguments, and the function will \textbf{return} a value based on our defined operations. We can call this function simply with \verb|my_function(5)| and get a value. This is similar to our normal understanding of functions and the above code is equivalent to $f(x) = 6x + 3$. 
+
+We can also define our functions to take multiple arguments. We typically talk about \textit{positional arguments} and \textit{keyword arguments} in this scope. Positional arguments are simply assigned in the order they appear; for example 
+
+\begin{lstlisting}[language=Python, showstringspaces=false, backgroundcolor=\color{lightgray}]
+    def my_func(x, y):
+    ...
+\end{lstlisting}
+\noindent would work such that the first value you send to \verb|my_func()| when you call it is \verb|x| and the second value is \verb|y|. For functions of few arguments this is fairly simple, but if we have many arguments we may want to use \textit{keywords} instead.
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+def my_function(x, a=1, b=2, c=3):
+    y = a * x**2 + b * x + c
+    return y
+\end{lstlisting}
+
+By default this has assigned values to 3 local variables, \verb|a|, \verb|b|, and \verb|c|, so all it strictly requires is the positional argument \verb|x|. These keyword arguments can be overridden, e.g. \verb|my_function(5, a=3, b=2, c=1)|, so that we can exert more control in that way. You have actually already seen this behavior with \verb|open()| in the section on file reading: you provide a filename as the positional argument, and by default \verb|open()| assigns the keyword argument \verb|mode='r'|, which we can choose to override. When using both positional and keyword arguments, the positional arguments must come first.
+
+Using functions helps to ensure our code is \textbf{modular} (the programming motto here is ``Don't repeat yourself''), and allows us to maintain clarity. Our code becomes easier to maintain and provides a well-defined scope for all of our operations. The modular nature is especially important: I can define a function in one file and call it from another file! In fact, this is pretty much what we do when we import Python packages.
+
+At the very beginning we had you use \verb|conda| to install four Python packages. If we are using an IDE or Jupyter, we can import those packages into our workspace quite simply using any of these four methods:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+import module_name
+from module_name import some_name
+from module_name import some_name as name
+import module_name as name
+\end{lstlisting}
+
+Any of these approaches is just fine and which one you use depends on what you plan to do. Most people will simply use the shorthand approach, especially for \verb|numpy|, because it is used so extensively that it simply saves time to import it as \verb|np|. 
+
+All Python packages (sometimes called modules) are like libraries of modular code that can be used after importing them as above. These modules can contain variables, functions, and classes that ultimately make our lives easier. In our Jupyter notebooks we will be using in the workshop, you will have plenty of opportunity to explore the functionality of various Python packages. 
+
+\newthought{Plotting \& Visualization}
+
+How can we visualize data in Python? The most widely-used package for this is the \verb|matplotlib| package, and the easiest way to work with it is:
+
+\begin{lstlisting}[language=Python, backgroundcolor=\color{lightgray}]
+import matplotlib.pyplot as plt
+
+plt.plot(x, y)
+plt.show()
+\end{lstlisting}
+
+We can add other arguments to \verb|plt.plot()|, allowing us to adjust the line color, line width, line style, data labels, and so on. We can also fine-tune our control over the figure size and axes using \verb|subplots()|:
+
+\begin{lstlisting}[language=Python, backgroundcolor=\color{lightgray}]
+fig, ax = plt.subplots(figsize=(w, h))
+ax.plot(x, y)
+plt.show()
+\end{lstlisting}
+
+We can have a plot with multiple axes too, using the \verb|nrows| and \verb|ncols| keyword arguments. To create a 4-panel plot with 2 rows and 2 columns:
+
+\begin{lstlisting}[language=Python, backgroundcolor=\color{lightgray}]
+fig, axes = plt.subplots(nrows=2, ncols=2, 
+    figsize=(w, h))
+ax[0, 0].plot(x, y)
+ax[0, 1].plot(...)
+plt.show()
+\end{lstlisting}
+\noindent where the \verb|axes| object is treated like a nested list.
+
+\newthought{Curve-Fitting}
+
+One of the most important tools for us as physicists and engineers is knowing how to fit a model to data. Assuming we have examined our data closely and decided upon what type of model could best describe it, we can tell Python to do the heavy lifting using \verb|numpy| and \verb|scipy|. 
+
+In short, let us say we have a function $f(x, \theta)$ where $\theta$ represents the parameters of the function. If this is a line, then $\theta = [a, b]$ and this satisfies the function $f(x; a, b) = ax + b$. We want to use $f(x, \theta)$ to model our observable data, and we can do this using a \textbf{least-squares} algorithm. This essentially makes a guess as to the parameters $\theta$ of the function which best fit the data, compares this fitted function to our data and computes the \textbf{residuals}, and continues this process until the difference between the fitted function and the data is minimized. 
+
+If we call our observed value $y_i$, then the residual can be written
+
+\begin{equation}
+    r_i = y_i - f(x_i, \theta)
+\end{equation}
+
+And the least-squares approach sums up all the squares of these residuals:
+
+\begin{equation}
+    S(\theta) = \sum_{i=1}^n \big(y_i - f(x_i, \theta)\big)^2
+\end{equation}
+
+The optimized parameters are the parameters which result in the smallest $S(\theta) value$, and we typically do not want to do this by hand. We can, however, define both of these equations as Python functions and use the \verb|scipy.optimize| module to minimize the residuals. The basic syntax is:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+import scipy.optmize as spo
+
+def my_line(x, a, b):
+    return a*x + b
+
+def residuals(parameters, x, y):
+    model = my_line(x, *parameters)
+    residuals = np.sum((y - model)**2)
+    return residuals
+
+best_fit = spo.minimize(residuals, initial_parameters, args=(x, y))
+\end{lstlisting}
+
+While this is the basis of countless fitting routines, as it stands this will not give us any information about the errors on our fit, and when dealing with physical measurements we are especially interested in such errors or uncertainties. A better approach is to use the \verb|curve_fit| function, also in the \verb|scipy.optimize| module.
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+from scipy.optimize import curve_fit
+par_opt, par_cov = curve_fit(my_line, x, y)
+
+\end{lstlisting}
+
+This returns the optimized parameters and the \textbf{covariance matrix} associated with those parameters, and by computing the square root of the diagonals of this matrix we can extract our uncertainties:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}]
+uncertainties = np.sqrt(np.diag(par_cov))
+\end{lstlisting}
+
+There are other parameters which can be passed to \verb|curve_fit|, such as boundary conditions and initial guesses, and you are strongly advised to explore the documentation in this regard to gain a better understanding of such usage. Appropriately defined functions are the key to success in this regard, and this might require careful consideration when handling your routines!
+\clearpage
+\subsection{Exercises}
+
+\textbf{N.B.} These exercises can all be found in the ``Python-workshop-exercises'' notebook on GitHub. The repo additionally contains the data and image files you will need for Tasks 3 and 4.
+\begin{tcolorbox}[sharp corners=all, colback=white!75!green]
+\begin{enumerate}   
+    \item 
+        Print the numbers from 1 to 100 (inclusive), replacing numbers that are divisible by 3 with the string ``Fizz'' and numbers that are divisible by 5 with ``Buzz''. If a number is divisible by both 3 and 5, replace that number with ``FizzBuzz''. 
+    \item 
+        Write a code that generates an integer between 1 and 20, and randomly chooses to either square or cube that number. Store this result, and keep track of which result is the smallest and which result is the largest. If the current number is divisible by the previous number, issue a print statement and exit the loop. After the loop has exited, print the smallest and largest of the squared or cubed numbers, state which two numbers caused the loop to break, and inform the user how many loops the program completed.
+    \item 
+        Given an optical spectrum from an astronomical source, write a Python script that parses the data file and produces three plots. Your first plot should simply be the full spectrum. Your second plot should contain full spectrum with a polynomial fit to the baseline of the spectrum overlaid. Your third plot should contain the full spectrum, polynomial fit, and a Gaussian fit to the emission peak. Include appropriate axis labels and units, and ensure all elements of the plots are clearly legible. Your script should print the fitted parameters with their uncertainties to the terminal. As a guideline, structure your script so that it can be called simply with
+    \begin{lstlisting}[language=Bash]
+    $ python my_script.py filename
+    \end{lstlisting}
+    \item 
+        Using the ascent data provided for the Apollo 10 launch, write a python script that parses the file and stores the data from the table columns as arrays within a dictionary, and use this dictionary to make plots of the data. You should plot all 11 parameters as functions of time, and make a plot of the Apollo 10 rocket's ground track. More information about this task is provided in the ``Exercises'' notebook.
+\end{enumerate}
+
+\end{tcolorbox} 
+
+\subsection{Addendum: Classes}
+
+A final important (but maybe not essential for us) is a discussion on the concept of \textbf{classes}. Python is an ``object-oriented programming'' language, meaning that it bundles properties, attributes, and behaviors into containers we call \textbf{objects} and we create these objects from \textbf{classes}. Classes are the blueprints for creating objects, and objects are the digital representatives of real-world things and phenomena. When we \textbf{instantiate} an object, we bring it to life by creating a variable to represent its thing-ness. This is necessary because the class only defines what the object \textit{is}, not the unique object itself.
+
+When we construct a class, we typically use it to contain to contain attributes (data) and methods (ways to manipulate data) that govern the properties and behavior of an object. A relevant example we could use here is a satellite. At its most simplistic, we would have a few \textbf{attributes} like name, altitude, power, and data storage; the \textbf{methods} we define could be power on/off or maybe collect/transmit data. How could we translate this to Python?
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+class Satellite:
+    def __init__(self, name, altitude):
+        self.name = name
+        self.altitude = altitude
+        self.power_on = False
+        self.data_stored = 0.  # in MB
+
+    def power(self, state):
+        self.power_on = state
+        status = "ON" if self.power_on else "OFF"
+        print(f"{self.name} is now {status}")
+\end{lstlisting}
+
+You are familiar with functions so \verb|power()| needs no explanation; but \verb|__init__()| is probably new to you. This is called a \textbf{constructor method}, and it runs automatically any time an object is instantiated from the class blueprint to essentially fill the object with its thing-ness. Each class function must have a \verb|self| argument, as this is how Python refers to the specific object created by the class. We can create a simple satellite with:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+hubble = Satellite("Hubble", 515)
+jwst = Satellite("James Webb", 1.5e6)
+\end{lstlisting}
+
+We can interact with these:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+print(hubble.name)
+print(hubble.altitude)
+print(hubble.power(True))
+\end{lstlisting}
+
+\noindent which will print the name and orbital altitude, and toggle the power to ``ON''. However there is still an attribute that we have defined but neglected: \verb|data_collected|. This is a dynamic attribute just like the power status, so we expect that this should change in some way. 
+
+Let us create two new class functions that allow us to specify how much data has been collected and instruct the satellite to transmit data. We will consider first what is actually happening. Before we collect any data we need to ensure the satellite is powered on, and when we collect data we need to increment the \verb|data_collected| attribute by some amount, so we will need to specify that amount. When we transmit, we assume for the sake of simplicity that all the collected data gets transmitted, so it needs to reset the \verb|data_collected| attribute to 0 again.
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+class Satellite:
+    # previous functions are unchanged
+    
+    def collect_data(self, amount):
+        if self.power_on:
+            self.data_stored += amount
+            print(f"{self.name} has collected {amount} MB of data.")
+            print(f"It now has {self.data_stored} MB of data.")
+        else:
+            print(f"{self.name} is powered off. Cannot collect data.")
+
+    def transmit_data(self):
+        if self.power_on and self.data_stored > 0:
+            print(f"{self.name} has transmitted {self.data_stored} MB of data.")
+            self.data_stored = 0.
+        elif not self.power_on:
+            print(f"{self.name} is powered off. Cannot transmit data.")
+        else:
+            print(f"{self.name} has no data to transmit.")
+\end{lstlisting}
+
+We can test these new methods:
+
+\begin{lstlisting}[language=Python, showstringspaces=false,backgroundcolor=\color{lightgray}, breaklines=true]
+hubble.collect_data(512)
+hubble.collect_data(64)
+hubble.transmit_data()
+\end{lstlisting}
+
+In terms of the above discussion, when we call either of these methods, the \verb|self| argument is implicitly the object \verb|hubble|, so we do not need to specify that argument. This is still a rather simplistic example, but the benefit of class functions should be fairly clear. These can be as comprehensive as we want, as well: we could restructure our class to describe global attributes and methods that all satellites have, and then we could build further sub-classes of satellites that \textbf{inherit} the global attributes and methods from the \textbf{parent} class, and each sub-class (or child class, if you would like) is given their own unique attributes and methods to complement these global ones. This concept is called \textbf{inheritance} and it is also incredibly important in Python.
+
+In accessing the attributes and methods of the \verb|Satellite| objects we created, we might notice that the syntax is quite similar to things we have already done,  for example \verb|np.array| or \verb|scipy.optimize|. This is not by accident: modules in Python are a toolbox that contain all the blueprints for the tools we want to use, as well as ``loose tools'' (for example, \verb|numpy.sqrt()|) for quick access. When we create an array with \verb|numpy| we are creating an object from a blueprint, and we can access its methods and attributes with things like \verb|my_array.sum()| or \verb|my_array.shape|. 
+
+When designing your own programs later in this course, you may decide that creating classes is the best approach for organizing the workflow; or you may decide this is too much work and feel that you will not benefit from its usage. The great thing about Python is that it ultimately does not care: we could design a rigorous data reduction pipeline without using any of our own classes at all and still be just as useful as a pipeline designed with custom classes and objects. Knowing how to use them, though, will enhance your own coding abilities in the end and allow you to better understand the overall architecture of the language.  
+
+\newthought{Recommended Reading:}
+\begin{itemize}
+    \item \href{https://jakevdp.github.io/WhirlwindTourOfPython/}{A Whirlwind Tour of Python} by Jake VanderPlas
+    \item \href{https://greenteapress.com/wp/think-python-2e/}{Think Python (2e)}, by Allen B. Downey
+    \item \href{https://python-guide.readthedocs.io/en/latest/}{The Hitchhiker's Guide to Python}
+    \item \href{https://lectures.scientific-python.org/}{Scientific Python Lectures}, by dozens of authors and contributors
+    \item \href{https://docs.python.org/3/tutorial/classes.html#}{Python Classes}, in the Python documentation
+\end{itemize}
+
+\section{GitHub}\label{sec:github} %
+
+{Another} (indispensable) tool we will be using is called \textit{Git}\footnote{\href{https://git-scm.com/}{https://git-scm.com/}}, which is a ``distributed version control system'' that allows you or multiple others to simultaneously work on a similar project while keeping track of different versions of the project. It is far more efficient than simply saving multiple versions of a similar file, and it is vastly superior to standard word processing software which can only keep track of a limited number of recent changes (that is, you can only \texttt{ctrl+z} or \texttt{ctrl+y} so many times in a single document). With Git, you will always have a record of what you've done so you can revert to an older version if need be, and all the different changes you or other people have made can ultimately be merged into a single source, making this particularly useful for programming teams.
+
+There are many platforms on which to use the Git architecture, most notably {\href{https://www.github.com}{GitHub}} and {\href{https://www.gitlab.com}{GitLab}}, and on both of these online platforms you can find just about any open-source project or software you can imagine. For this course we will be using GitHub, so you need to navigate to their site and set up your own account using your school email. Details on the installation and setup of \verb|git| on your local machine will be discussed below.
+
+\subsection{Understanding the GitHub workflow}\label{subsec:git-workflow} %
+
+{There are three} major concepts with which you will want to familiarize yourself when utilizing the git architecture: repositories; cloning; and committing and pushing. We provide a brief summary of each below, and will discuss them further in turn.
+
+\textbf{Repositories} (or \textit{repos} in shorthand) are simply a place to put your work. A repo functions essentially like a folder or directory on your computer, which we call the local machine. On GitHub, these repositories are stored in a cloud which we call a remote. The repository for a project contains all of that project's files and revision history -- everything you've done is kept here. 
+
+\textbf{Cloning}, as the name implies, allows you to make a local copy of a repository (that is, you can save it to your computer). When you clone a repository GitHub pulls down \textit{all} of the data from that project to your machine, giving you access to every version of every file and folder of the project. When you alter the local copy on your computer, you can use Git to sync your local copy to the remote copy. This makes it easy to edit code or fix issues, and also to add or remove entire files or folders that you may not need for your project. 
+
+\textbf{Committing and pushing} are the collective processes by which you take all your edits and changes for a project and add them to the remote repository. When tell Git that you want to \textit{commit} certain files, it keeps track of them in your repository and makes a ``checkpoint``. It is best practice to include useful \textit{commit messages} so that other contributors can have an idea of what changes you made. Once you've committed all your files and folders that you want to be part of your project, you use the \textit{push} command to tell Git to add those changes to the remote repository. 
+% Why github is important, what is is, some basics of how to interact with it
+
+\newthought{In each repository} we begin with a default ``branch`` (or version of that repository) which we call \verb|main|. By longstanding tradition, programmers are expected to reserve the \verb|main| branch for the final, publishable version of their project or code. If we want to make a change or add something to our project but we do not want to change the primary code, we create a different branch with a descriptive name and make any edits on the code there. If we are working as part of a group, we can create something called a ``pull request`` that lets the other collaborators know we have proposed a change to the code, and (if all goes well) merge our branch with \verb|main|, as seen in Figure~\ref{fig:git-branch-flow}. 
+
+\begin{figure*}[h]
+    % \centering
+    \includegraphics[width=0.9\linewidth]{github/branching}
+    \caption{A schematic demonstrating the ``branching`` of a repository; from GitHub.com.\label{fig:git-branch-flow}}
+\end{figure*}
+
+The branching process can be as simple or as complicated as we like. For example, we could create a branch of \verb|main| called \verb|development| where we do the majority of our work. We merge our \verb|development| branch occasionally with \verb|main| to create different official versions of our program, e.g. V2.0 or V2.1. Something in \verb|development| breaks, so we create a branch called \verb|hotfix| to try to fix the issue. However, during the process we break something else, so we create another branch called \verb|hotfix-hotfix| to address that issue. These two hotfixes get merged into our \verb|development| branch. While working on that, we also decide we want to add a new feature to our code so we create a branch called \verb|feature| to handle this. A rudimentary flowchart of such a workflow is shown in Figure~\ref{fig:complex-workflow}. 
+
+\begin{figure*}[h]
+    % \centering
+    \includegraphics[width=\linewidth]{graphics/github/github-branch-flow}
+    \caption{A fairly typical workflow for a software project.\label{fig:complex-workflow}}
+\end{figure*}
+
+With larger projects this can become even more complex, where we might have different \verb|feature|-type branches for different software editions we make, and multiple people might have their own \verb|hotfix| branches or even separate branches representing their own team's work. No matter the scenario, the process is the same: we pull the latest version of the project and its branches, we move to some branch we want to work on, we commit and push our work to that branch, and eventually merge all the working code into the primary branch.
+
+\subsection{Installation \& Configuration}\label{subsec:git-install} %
+
+To use Git we need to have it installed on our local machine, and it needs to be configured. For this module and other modules in this course, you will maintain your code on an organized repository and submit the repository link to us. As mentioned above, you need to sign up for a GitHub account using your school email (not a personal email). Assignments will be provided to you through BrightSpace as ``GitHub Classroom'' instances, and when you accept an assignment you will be added to the Classroom and we will have an easy way to see your progress.
+
+\newthought{The preferred method} of installation for this course is through the \verb|conda| environment, though you may choose to use the {\href{https://docs.github.com/en/desktop/overview/getting-started-with-github-desktop}{GitHub Desktop}} Graphical User Interface (GUI), which is available for Mac and Windows.\footnote{If you are using the command line on Mac or Linux, then you know what you're doing so you don't need any help here.} Once it is installed you will need to configure the Git software with your name and email before you can make any commits to your repo. This is done through the command line:
+
+\begin{figure*}
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ git config --global user.name "Firstname Lastname"
+$ git config --global user.email "YourStudentEmail"
+\end{lstlisting}
+\end{figure*}
+
+Note that using your email here can pose a security risk. To mitigate this risk, you are encouraged to use the GitHub \verb|noreply| email address that GitHub provides to users. Go to \texttt{github.com} and navigate into your account settings, where you can select ``Keep my email address private'' in the Email settings options. More about this can be read on the \href{https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-email-preferences/setting-your-commit-email-address}{GitHub docs} page ``Setting your commit email address''.
+
+Next you need to configure a \textbf{personal access token}. You can follow the steps on the GitHub documentation to do this. If you do not wish to re-enter your credentials every time you make a push or a commit, you can tell Git to store your credentials on your local machine:
+
+\begin{figure*}
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ git config --global credential.helper store
+\end{lstlisting}
+\end{figure*}
+
+\subsection{Basic Operations}\label{subsec:basic-ops} %
+
+Above we discussed some concepts that are fundamental to the git workflow. When working with Git, there are some essential command-line operations that you should devote to memory. 
+
+\begin{itemize}
+    \item \verb|git add| --  add a new file to the repository
+    \item \verb|git rm| -- remove a file from the repository
+    \item \verb|git mv| -- rename a file in the repository
+    \item \verb|git fetch| -- check the remote repository for changes
+    \item \verb|git pull| -- pull the most recent changes from the remote repository into your local repository
+    \item \verb|git push| -- push local changes to the remote repository
+    \item \verb|git commit| -- save your changes as a new version in the repository
+\end{itemize}
+
+This is not an exhaustive list, and you are encouraged (expected, even) to consult the additional materials on the module BrightSpace page.
+
+So, what do we do with all of these, and how to we interact with GitHub? If you followed the tutorial documentation on the GitHub site (which you should definitely do) then you will have noticed that on every GitHub repo webpage there is an option to clone the code, as in Figure~\ref{fig:git-clone}. The two most common options are to clone a repo over HTTPS or over the \textit{secure shell protocol} (ssh), but you can also use the GitHub CLI, GitHub Desktop, or even download a ZIP archive if you want. For one-off software downloads the ZIP archive is okay, but if you are consistently pulling from and pushing to a repo you should really use the \verb|git clone| method.
+
+\begin{marginfigure}
+    \centering
+    \includegraphics[width=\linewidth]{graphics/github/git-clone.png}
+    \caption{The \texttt{clone} options available on the browser interface of a GitHub repo.\label{fig:git-clone}}
+\end{marginfigure}
+
+With HTTPS, you will be prompted for a username and password unless you have stored your credentials. When using the UCD Wireless network, we have found that sometimes HTTPS is more reliable due to the UCD firewall. If using ssh, you will need to set up a ``public key'' that your local machine will use to authenticate all of your transactions.\footnote{see \href{https://docs.github.com/en/authentication/connecting-to-github-with-ssh/about-ssh}{Connecting to GitHub with SSH} in the GitHub documentation.}
+
+Now, you simply open a terminal and type in your commands. If we want to clone the \href{https://github.com/skills/introduction-to-github}{Introduction to GitHub} repo using the HTTPS protocol, then we can type:
+% \begin{itemize}
+% \end{itemize}
+
+\begin{figure*}
+\begin{lstlisting}[backgroundcolor=\color{lightgray}]
+$ git clone https://github.com/skills/introduction-to-github
+\end{lstlisting}
+\end{figure*}
+
+All going well, you should have successfully cloned into the \verb|introduction-to-github| repo. This will automatically create a new folder in whatever working directory we are using -- for example, if I was in my ``My Documents'' folder then I will see a new folder where the repo was cloned. Whenever I use my Git commands, I want to be in that newly created folder. 
+
+There is a very important thing to point out here, however. This just creates a local repo that points to the original URL I cloned, and if I try to push or commit any changes I might find it difficult because I am not the owner of that GitHub repo nor have I been given any permissions for contributing. So, how can I make changes and commit them to a repo under my own username? To do this I need to \textit{fork} the repository -- this creates a copy under my own username -- and then clone the fork. For the majority of our classwork you will not have to worry about this: when you accept the GitHub Classroom assignments, it automatically forks the repository under your own username. 
+
+Try it yourself: go to the \verb|introduction-to-github| repo, create a fork under your username, clone the fork. In that directory, create a new text file with ``Hello, world!'' in the body and commit and push it to your repo. Did it work?
+
+\newthought{Recommended Reading:}
+
+\begin{itemize}
+    \item \href{https://git-scm.com/book/en/v2}{Pro Git}, by Chacon \& Straub
+    \item \href{https://docs.github.com/en/get-started/start-your-journey/git-and-github-learning-resources}{Using GitHub}, on the GitHub documentation page
+\end{itemize}
+
+\section{Using LLMs for coding}
+
+Since the first release of ChatGPT in 2022, Large Language Models (LLMs) have been rapidly adopted across many areas of society. It is clear that LLMs will continue to improve in capabilities over the years to come, and that they are set to feature in all areas of society (including science) in the future. With this in mind, we do not wish to make a blanket ban on AI, but rather invite students to consider their use of this, and to ensure that if they use LLMs or other tools, they do so responsibly.
+
+LLMs have proven extremely good at writing code. In fact, if you ask an LLM to write some Python code to solve a textbook coding problem (for example, writing an implementation of bubble sort), it will likely do so correctly. This performance most likely reflects the structured nature of coding languages, as well as the vast amount of example code on which LLMs have been trained. Where LLMs will perform less well is on problems that are more niche, or where there are multiple steps involved. The danger is that an AI may produce some code that perhaps works, but misses critical steps or incorrectly implements an algorithm that an inexperienced user may miss\footnote{This is an excellent example of the proverbial ``chimp with a machine gun''}. In these cases, what is necessary is to break the problem down into small chunks that the LLM {\it can} handle.
+
+As an example let us ask ChatGPT to write some code to do point spread function (PSF)-fitting photometry on some HST/ACS images (don't worry if you don't know what this is -- it's a fairly standard type of data analysis that one would run on Hubble Space Telescope images). If we prompt ChatGPT as follows
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+I would like some code to do PSF-fitting photometry on HST ACS images. Images will need to be aligned, a PSF model built and photometry calibrated onto a standard system
+\end{lstlisting}
+
+\noindent then what we get back is code that will run, but give completely incorrect results. More specifically, the prompt to "align the images" results in code that assumes the World Coordinate System information in each image is correct, while in reality there will be $\sim$few pixels offsets that must be accounted for. Similarly, the code builds a model of the PSF from {\it all} sources in the field, whereas best practice is to use bright, isolated stars to model the PSF. Again, the key point is that you get something that is superficially correct and will run, but that has serious and fundamental errors.
+
+To avoid this, if one is using LLMs to write code then it necessary to break the problem down into sections. The overall structure of the solution is generally something that the user can (and should) design. In this case, before beginning we might decide that our code needs to align pairs of images, build a PSF, detect sources, fit a PSF to each source, and calibrate the resulting value. Here, one could prompt ChatGPT with more granular instructions, and iterate to build code rather than doing this in a single step. For example, just to align the images we could use the following prompts
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray},breaklines=true]
+I would like to write some python code using the astropy library to read in a fits file.
+\end{lstlisting}
+
+then
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+I would like to calculate the pixel offset in x and y from a second fits image by doing a two-d cross-correlation with scipy.
+\end{lstlisting}
+
+then 
+
+\begin{lstlisting}[backgroundcolor=\color{lightgray}, breaklines=true]
+Finally, I wish to measuring the position of the cross-correlation peak by fitting a 2d Gaussian to it.
+\end{lstlisting}
+
+As you can see, we are building our code in a much more iterative fashion. We are giving explicit instructions on how we want ChatGPT to solve the problem, and we are also doing it in a way that we can look at the output at each step to see if it as expected, rather than simply 
+seeing the final result\footnote{\raggedright{This has been described as \href{arstechnica.com/ai/2025/03/is-vibe-coding-with-ai-gnarly-or-reckless-maybe-some-of-both/}{vibe coding}.}}.
+
+Even doing this, LLMs can still make mistakes. So, it is critical to build tests and ``sanity checks'' into your code to help ensure that the output is correct. Taking the example above, one could easily plot the two images, and the shift, and visually confirm that they are aligned. Also, keep in mind that even if the code that is produced by an LLM works, it may not be particularly ``good'' code, or an optimal or efficient solution.
+
+It is also important to remember that while LLMs have been trained on a vast corpus of code, the more obscure and niche the problem, the less useful they will be. Usually, your specialist expertise will still be needed to write the core of whatever code is needed: designing an algorithm to model the temperature increase when a thruster fires, or inferring rotation rate from solar panel data on a tumbling satellite. Remember that this is where your value and skill-set lies, and that while it will often be fine to use LLMs for much of the boilerplate code surrounding a problem (for example, reading and parsing some datafiles into a \verb|numpy| array), the core of what you are trying to do will usually require human expertise and experience. 
+
+The guidance above pertains to using LLMs to write code. The advice for writing text is quite different. It is important to keep in mind that LLMs work by forming associations between tokens and patterns. As they do not have any understanding of what they are producing, it is inherently risky to use them to write introductions, or indeed any other parts of a report or document. While code produced by an LLM can be tested, and we can satisfy that its outputs are correct, we cannot do such a test for, say, a description of how a Hall thruster works.
+
+Aside from the major problem with using LLMs for writing, namely that it has no {\it understanding} of what it outputs\footnote{See \href{https://link.springer.com/article/10.1007/s10676-024-09775-5}{this article} and \href{https://link.springer.com/article/10.1007/s10676-025-09828-3}{this response} for an entertaining discussion on this point.}, there are other more subtle downsides:
+
+\begin{itemize}
+    \item  Over the course of your MSc, we want you to acquire a broad range of skills relevant to the space sector. One of the best ways of learning information and reinforcing it is by explaining to others, whether in the form of an oral presentation or writing a report or essay. Using LLMs to summarize a topic negates this - even if you feel you know what you are writing about, you are more likely to retain this information into the future by writing it down yourself.
+    \item It is also easy to develop a habit of turning automatically to LLMs, even when they are not the best tool to use in that moment - for example, if there is a human expert readily available.
+    \item Some LLMs will often structure output in condensed snippets or bullet points that, when used in academic or scientific writings, can severely undercut the importance of the point the author is trying to convey.
+    \item Most industry and government bodies have very strict rules around data confidentiality and security. Using an LLM from a third party can result in loss of proprietary information. 
+\end{itemize}
+
+As a final note, we may also be concerned about the the environmental impact that systems support LLMs can have. For example, a single Google search uses about 10\% of the Wh required to ask ChatGPT the same thing.\footnote{See \href{https://www.rwdigital.ca/blog/how-much-energy-do-google-search-and-chatgpt-use/}{here} for reference, as well as \href{https://www.rwdigital.ca/blog/how-much-energy-do-google-search-and-chatgpt-use/}{the MIT Technology Review} series on the subject.} While this may amount to comparatively very little for a single user, as the number of users of LLMs grows the energy usage increases significantly; according to the CSO\footnote{\href{https://www.cso.ie/en/releasesandpublications/ep/p-dcmec/datacentresmeteredelectricityconsumption2024/}{CSO Statistical Release}, ISSN 2811-5422}, as of 2024, data centers in Ireland accounted for 22\% of all electricity usage in the country -- an increase of over 500\% since 2015. While of course the overall impact of LLMs and data centers is far beyond the scope of this course, as scientists we should nevertheless seek to understand the tools we use so that we can make informed decisions about our relationship with those tools.\footnote{See, if you are interested, \href{https://mit-serc.pubpub.org/pub/the-cloud-is-material/release/2}{The Cloud is Material} for one opinion (of many) on this subject.}
+
+\begin{tcolorbox}[sharp corners=all, colback=white!75!red]
+Key points for using LLMs in this module
+\begin{itemize}   
+\item An LLM is a tool. Always use it consciously, deliberately, and with a clear understanding of what you are doing.
+\item Any use an LLM for assistance with coding must be clearly identified and acknowledged.
+\item Do not use LLMs for writing or generating text in reports or assignments. If you use an LLM for language editing, then you should identify this, and also submit the (non-edited) version of the report alongside any language-edited text.
+\end{itemize}
+Note that each module will have its own rules regarding the use of AI, and you should follow these.
+\end{tcolorbox} 
+
